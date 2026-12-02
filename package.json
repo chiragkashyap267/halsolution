@@ -1,0 +1,13 @@
+{
+  "name": "hal-solution-website",
+  "private": true,
+  "scripts": {
+    "build:css": "node scripts/build-css.cjs",
+    "check:ui": "node tests/client-review.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "clean-css": "^5.3.3",
+    "tailwindcss": "3.4.17"
+  }
+}

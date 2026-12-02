@@ -13,7 +13,17 @@ function contentDefaults(): array {
 function readSiteContent(): array {
     $path = contentDirectory() . '/content.json';
     if (!is_file($path)) return contentDefaults();
-    return json_decode(file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
+    $content = json_decode(file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
+    // Apply the electronics-only scope to previously published catalogs as well.
+    $content['products'] = array_values(array_filter($content['products'], fn($p) => in_array($p['category'], ['ewaste', 'appliances'], true)));
+    if (($content['settings']['heroTitle'] ?? '') === 'Sell Recyclables Online!') $content['settings']['heroTitle'] = 'Sell Electronics & E-Waste Online';
+    foreach ($content['products'] as &$product) {
+        if (str_contains($product['name'], 'UPS')) $product['img'] = 'images/products/ups.svg';
+        if (str_contains($product['name'], 'Window / Split AC')) $product['img'] = 'images/products/air-conditioner.svg';
+    }
+    unset($product);
+    $content['settings']['companyName'] = 'HAL Solution Private Limited';
+    return $content;
 }
 function privateWrite(string $file, array $data): void {
     $tmp = $file . '.' . bin2hex(random_bytes(8)) . '.tmp';

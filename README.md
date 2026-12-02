@@ -1,6 +1,6 @@
 # HAL Solution
 
-HTML, CSS, JavaScript, and PHP website for HAL Solution. The public pages have no build step. Account creation, login, and profile saving require PHP 8.1+ and MySQL/MariaDB; see [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md).
+HTML, CSS, JavaScript, and PHP website for HAL Solution. Public pages deploy without a server-side build; run `npm ci` and `npm run build:css` before deployment to compile the committed production stylesheet. See [CLIENT_FIXES.md](CLIENT_FIXES.md) for the client review changes and validation. Account creation, login, and profile saving require PHP 8.1+ and MySQL/MariaDB; see [ACCOUNT_SETUP.md](ACCOUNT_SETUP.md). Customers can request a pickup through the WhatsApp form while those services are unavailable.
 
 ## Hostinger deployment
 

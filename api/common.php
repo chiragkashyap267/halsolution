@@ -30,6 +30,11 @@ function configuration(): array {
     return $config;
 }
 
+function accountConfigured(): bool {
+    $config = configuration();
+    return (bool)($config['database'] && $config['username'] && !str_starts_with((string)$config['database'], 'YOUR_'));
+}
+
 function database(): PDO {
     $config = configuration();
     if (!$config['database'] || !$config['username'] || str_starts_with($config['database'], 'YOUR_')) {

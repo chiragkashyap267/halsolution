@@ -1,6 +1,6 @@
 (() => {
     'use strict';
-    const categories={paper:'Paper & cardboard',clothes:'Clothes & textiles',metals:'Metals',appliances:'Appliances',ewaste:'E-waste',plastics:'Plastics',vehicles:'Vehicle scrap'}, $=id=>document.getElementById(id);
+    const categories={appliances:'Electrical appliances',ewaste:'IT & electronic equipment'}, $=id=>document.getElementById(id);
     let csrf='',content,uploading=false, savingProduct=false;
     const money=value=>Number(value).toLocaleString('en-IN',{maximumFractionDigits:2});
     function message(id,text='',kind=''){$(id).textContent=text;$(id).dataset.kind=kind;}
@@ -27,7 +27,7 @@
             const button=document.createElement('button');button.type='button';button.className='quiet';button.textContent='Edit';button.setAttribute('aria-label','Edit '+product.name);button.addEventListener('click',()=>editProduct(product));row.append(img,copy,button);return row;
         }));
     }
-    function editProduct(product={id:'',name:'',price:'',unit:'kg',category:'paper',description:'',badge:'',img:'images/scrap-placeholder.svg',active:true}){
+    function editProduct(product={id:'',name:'',price:'',unit:'kg',category:'ewaste',description:'',badge:'',img:'images/scrap-placeholder.svg',active:true}){
         const form=$('product-form');form.reset();for(const key of ['id','name','price','unit','category','description','badge','img'])form.elements.namedItem(key).value=product[key];
         form.elements.active.checked=product.active;$('editor-heading').textContent=product.id?'Edit product':'Add product';message('editor-status');previewImage();$('product-editor').showModal();form.elements.name.focus();
     }

@@ -1,4 +1,15 @@
 (() => {
+    const heroPhone = document.getElementById('hero-phone');
+    const startPickup = () => {
+        const value = heroPhone.value.trim();
+        const valid = /^[6-9]\d{9}$/.test(value);
+        heroPhone.setAttribute('aria-invalid', String(!valid));
+        document.getElementById('hero-phone-error').textContent = valid ? '' : 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.';
+        if (!valid) return heroPhone.focus();
+        location.href = 'booking.html?phone=' + encodeURIComponent(value);
+    };
+    document.querySelector('[data-hero-go]')?.addEventListener('click', startPickup);
+    heroPhone?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); startPickup(); } });
     const menu = document.getElementById('mobile-menu');
     const opener = document.querySelector('[data-menu-open]');
     let previousFocus;
@@ -61,10 +72,10 @@
         group.addEventListener('focusout', event => { if (!group.contains(event.relatedTarget)) close(); });
     });
 
-    document.querySelectorAll('.floating-actions a').forEach(link => {
+    document.querySelectorAll('.floating-actions a, [data-share]').forEach(link => {
         if (link.querySelector('.fa-phone-alt')) link.setAttribute('aria-label', 'Call HAL Solution');
         if (link.querySelector('.fa-whatsapp')) link.setAttribute('aria-label', 'Chat on WhatsApp');
-        if (link.querySelector('.fa-share-alt')) {
+        if (link.querySelector('.fa-share-alt') || link.hasAttribute('data-share')) {
             link.setAttribute('aria-label', 'Share this page');
             link.setAttribute('role', 'button');
             const share = async event => {

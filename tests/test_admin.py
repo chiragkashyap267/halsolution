@@ -12,7 +12,7 @@ import urllib.request
 base = sys.argv[1].rstrip('/')
 assert urllib.parse.urlparse(base).hostname in ('127.0.0.1', 'localhost'), 'Local preview only'
 root = Path(__file__).resolve().parents[1]
-storage = root / '.local-tests' / 'admin-data'
+storage = Path(os.environ.get('HAL_TEST_CONTENT_DIR', root / '.local-tests' / 'admin-data'))
 assert storage.is_dir(), 'Start preview with the documented disposable content directory'
 password = os.environ['HAL_TEST_ADMIN_PASSWORD']
 content_file = storage / 'content.json'

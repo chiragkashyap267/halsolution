@@ -83,7 +83,7 @@ try {
         $item = $data['product'] ?? null;
         if (!is_array($item)) respond(['error' => 'Invalid product.'], 422);
         $product = ['id' => textField($item, 'id', 80), 'name' => textField($item, 'name', 100, true), 'description' => textField($item, 'description', 300), 'badge' => textField($item, 'badge', 40), 'category' => textField($item, 'category', 20, true), 'unit' => textField($item, 'unit', 15, true), 'img' => textField($item, 'img', 1500, true)];
-        if (!in_array($product['category'], ['paper','clothes','metals','appliances','ewaste','plastics','vehicles'], true) || !in_array($product['unit'], ['kg','unit','estimate'], true) || !contentImage($product['img'])) respond(['error' => 'Check the category, unit and image URL.'], 422);
+        if (!in_array($product['category'], ['appliances','ewaste'], true) || !in_array($product['unit'], ['kg','unit','estimate'], true) || !contentImage($product['img'])) respond(['error' => 'Check the category, unit and image URL.'], 422);
         if (!is_numeric($item['price'] ?? null) || !is_finite((float)$item['price']) || (float)$item['price'] < 0 || (float)$item['price'] > 10000000) respond(['error' => 'Enter a price between ₹0 and ₹1 crore.'], 422);
         $product['price'] = round((float)$item['price'], 2); $product['active'] = ($item['active'] ?? true) === true;
         $content = mutateContent($data['revision'], function($content) use ($product) {

@@ -7,9 +7,46 @@
     const authPanel = document.getElementById('pickup-auth');
     const verifiedPanel = document.getElementById('pickup-verified');
     let csrf = '', verifiedPhone = null, pin = null, requestKey = '', cooldownUntil = 0;
-    let submission = null;
+    let submission = null, guestMode = false;
+    const defaultCategories = {ewaste:{name:'IT & electronic equipment',unit:'pieces'},appliances:{name:'Electrical appliances',unit:'pieces'}};
+    function enableGuestBooking() {
+        guestMode = true;
+        authPanel.hidden = true;
+        if (!bookingForm) {
+            const alternative = document.createElement('section'); alternative.className = 'service-alternative';
+            const text = document.createElement('p'); text.textContent = 'SMS sign-in is unavailable right now. You can request collection without an account.';
+            const link = document.createElement('a'); link.href = 'booking.html'; link.textContent = 'Request pickup on WhatsApp';
+            alternative.append(text, link); authPanel.after(alternative); message(); return;
+        }
+        fields.disabled = false;
+        document.getElementById('guest-phone-row').hidden = false;
+        document.getElementById('guest-phone').required = true;
+        document.getElementById('place-order').disabled = false;
+        document.getElementById('place-order').textContent = 'Prepare WhatsApp request';
+        document.getElementById('otp-setup-note').hidden = true;
+        message('No sign-in needed. Complete this form, then tap Send in WhatsApp to request collection. Your pickup is confirmed only after our team replies.');
+    }
+    function setupCatalog(categories) {
+        if (!bookingForm) return;
+        const catalog = document.getElementById('scrap-categories'); catalog.replaceChildren();
+        for (const [id, item] of Object.entries(categories)) {
+            if (!['ewaste','appliances'].includes(id)) continue;
+            const row = document.createElement('div'); row.className = 'scrap-option';
+            const label = document.createElement('label'), checkbox = document.createElement('input');
+            checkbox.type = 'checkbox'; checkbox.value = id; checkbox.dataset.category = id;
+            label.append(checkbox, document.createTextNode(item.name));
+            const qtyLabel = document.createElement('label'); qtyLabel.className = 'quantity-label'; qtyLabel.textContent = 'Approx. pieces (optional)';
+            const qty = document.createElement('input'); qty.id = 'qty-'+id; qty.type = 'number'; qty.min = '1'; qty.max = '100000'; qty.step = '1'; qty.className = 'account-input'; qty.disabled = true; qty.setAttribute('aria-label',item.name+': approximate pieces');
+            checkbox.addEventListener('change',()=>{qty.disabled=!checkbox.checked;});
+            qtyLabel.append(qty); row.append(label,qtyLabel); catalog.append(row);
+        }
+    }
     const message = (text = '', kind = '') => { status.textContent = text; status.dataset.kind = kind; };
     const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('');
+    bookingForm?.addEventListener('input', () => {
+        const prepared = document.getElementById('guest-send');
+        if (prepared) { prepared.hidden = true; prepared.removeAttribute('href'); }
+    });
     async function api(action, data) {
         const response = await fetch(`api/pickup.php?action=${action}`, {
             method: data === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -107,7 +144,24 @@
                 return {category: input.value, quantity: value === '' ? null : Number(value)};
             });
             if (!items.length) return message('Select at least one scrap category.', 'error');
+            if (items.some(item => item.quantity !== null && (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100000))) return message('Enter a whole number of devices between 1 and 100000.', 'error');
             if (!pin && (!data.address.trim() || !data.city.trim() || !data.pincode.trim())) return message('Enter your address, city and pincode, or detect your location.', 'error');
+            if (guestMode) {
+                if (!/^[6-9]\d{9}$/.test(data.guest_phone)) return message('Enter a valid 10-digit Indian mobile number.', 'error');
+                try {
+                    const config = await window.HALBusiness;
+                    const text = ['Electronics pickup request', 'Name: '+data.name, 'Phone: +91'+data.guest_phone,
+                        'Items: '+items.map(item => defaultCategories[item.category].name+(item.quantity ? ' ('+item.quantity+' pieces)' : '')).join(', '),
+                        'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),
+                        ...(pin ? ['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude] : []),
+                        'Preferred date: '+(data.date||'Next available'), 'Preferred time: '+data.slot, 'Notes: '+(data.notes||'None'),
+                        'Please confirm availability and the quote.'].join('\n');
+                    const link = document.getElementById('guest-send'); link.href = config.whatsapp(text); link.hidden = false;
+                    message('Request prepared. Tap “Open WhatsApp & send request”, then tap Send in WhatsApp. Nothing has been submitted or confirmed yet.', 'success');
+                    link.focus();
+                } catch { message('Unable to prepare WhatsApp. Please call +91 8851644415.', 'error'); }
+                return;
+            }
             submission = {...data, items, ...(pin || {}), request_key: requestKey};
         }
         fields.disabled = true; button.disabled = true; button.textContent = 'Placing order...'; message('Saving your pickup request...');
@@ -137,10 +191,23 @@
     });
     // Submit stays available for safe retries even while the input fieldset is frozen.
     async function init() {
+        setupCatalog(defaultCategories);
+        if (bookingForm) {
+            const date = bookingForm.elements.date;
+            const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
+            const last = new Date(Date.now()+19800000+30*86400000).toISOString().slice(0,10);
+            date.min = today; date.max = last;
+        }
+        const passedPhone = new URLSearchParams(location.search).get('phone');
+        if (passedPhone && /^[6-9]\d{9}$/.test(passedPhone)) {
+            phoneForm.elements.phone.value = passedPhone;
+            if (bookingForm) document.getElementById('guest-phone').value = passedPhone;
+        }
         try {
             const result = await api('session');
+            if (!result.otpReady && !result.verifiedPhone) { enableGuestBooking(); return; }
             if (bookingForm) {
-                const catalog = document.getElementById('scrap-categories');
+                const catalog = document.getElementById('scrap-categories'); catalog.replaceChildren();
                 for (const [id, item] of Object.entries(result.categories)) {
                     const row = document.createElement('div'); row.className = 'scrap-option';
                     const label = document.createElement('label'); const checkbox = document.createElement('input');
@@ -175,7 +242,7 @@
                 if (passed && /^(?:\+91)?[6-9][0-9]{9}$/.test(passed)) phoneForm.elements.phone.value = passed.replace(/^\+91/, '');
             }
             message();
-        } catch (error) { message(error.message, 'error'); }
+        } catch (error) { enableGuestBooking(); }
     }
     setInterval(cooldown, 1000);
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

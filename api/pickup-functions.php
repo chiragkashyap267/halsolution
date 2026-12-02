@@ -3,13 +3,8 @@ declare(strict_types=1);
 
 function pickupCategories(): array {
     return [
-        'paper' => ['name' => 'Paper & cardboard', 'unit' => 'kg', 'icon' => 'newspaper'],
         'ewaste' => ['name' => 'E-waste', 'unit' => 'pieces', 'icon' => 'laptop'],
-        'metals' => ['name' => 'Metals', 'unit' => 'kg', 'icon' => 'weight-hanging'],
         'appliances' => ['name' => 'Appliances', 'unit' => 'pieces', 'icon' => 'fan'],
-        'plastics' => ['name' => 'Plastics', 'unit' => 'kg', 'icon' => 'bottle-water'],
-        'clothes' => ['name' => 'Clothes', 'unit' => 'kg', 'icon' => 'shirt'],
-        'vehicles' => ['name' => 'Vehicle scrap', 'unit' => 'pieces', 'icon' => 'motorcycle'],
     ];
 }
 

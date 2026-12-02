@@ -82,7 +82,7 @@ class Pickups(unittest.TestCase):
     def test_complete_flow(self):
         a, user = self.verify('9000000101')
         b, _ = self.verify('9000000102')
-        payload = {'name': 'Test Customer', 'items': [{'category': 'paper', 'quantity': 2.5}],
+        payload = {'name': 'Test Customer', 'items': [{'category': 'ewaste', 'quantity': 2}],
             'address': 'Synthetic test address', 'city': 'Noida', 'pincode': '201308', 'date': '',
             'slot': 'flexible', 'notes': '<script>test</script>', 'request_key': uuid.uuid4().hex}
         self.assertEqual(Client().call('orders')[0], 401)
@@ -154,7 +154,7 @@ if __name__ == '__main__':
         (app / 'api' / path.name).write_text(text, encoding='utf-8')
     (app / 'images').mkdir(exist_ok=True)
     shutil.copy2(ROOT / 'images/logo.png', app / 'images/logo.png')
-    for pattern in ('*.html', '*.css', '*.js', 'business-config.json'):
+    for pattern in ('*.html', '*.css', '*.js', 'business-config.json', 'content-defaults.json'):
         for path in ROOT.glob(pattern):
             shutil.copy2(path, app / path.name)
     (RUN / 'hal-account-config.php').write_text("<?php return ['host'=>'127.0.0.1','port'=>3307,'database'=>'" + DB_NAME + "','username'=>'root','password'=>'','otp_authkey'=>'fake','otp_template_id'=>'fake','otp_daily_limit'=>100];", encoding='utf-8')

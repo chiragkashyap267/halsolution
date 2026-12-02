@@ -1,0 +1,36 @@
+/* Final layout layer shared by the public site. */
+[hidden] { display: none !important; }
+.site-nav-link { padding: .4rem 0; white-space: nowrap; }
+.site-nav-link[aria-current="page"] { color:#0e7490; font-weight:700; text-decoration:underline; text-underline-offset:7px; }
+.site-header nav { gap:clamp(.75rem,1.4vw,1.5rem) !important; }
+.footer-brand { background:transparent !important; padding:0 !important; }
+.footer-brand .site-logo { width:220px; max-width:100%; }
+.form-error { color:#b91c1c; font-size:.875rem; line-height:1.5; min-height:1.5rem; margin-top:.5rem; }
+.item-price, #cartTotal, #hp-payout, #calc-total-payout, [data-home-product] > p { font-family:'Poppins',Arial,sans-serif; font-weight:700 !important; font-synthesis:none; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; filter:none !important; text-shadow:none !important; }
+[data-home-product] h3 { white-space:normal; overflow:visible; text-overflow:clip; min-height:2.8em; line-height:1.4; }
+select#calc-item-select, select#hp-calc-item { appearance:none; -webkit-appearance:none; background-image:none; padding-right:2.75rem; }
+select + .fa-chevron-down, select + i { pointer-events:none; }
+.hero-bg { overflow:clip; }
+.hero-bg > .absolute { pointer-events:none; }
+#tag-filters { scroll-snap-type:x proximity; padding-right:2rem; mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 20px),transparent); }
+#tag-filters button { scroll-snap-align:start; flex-shrink:0; white-space:nowrap; }
+.page-rate-card { padding-bottom:120px !important; }
+#estimatorCart { max-height:60dvh !important; display:flex; flex-direction:column; }
+#estimatorCart #cartItems { overflow-y:auto; max-height:30dvh !important; min-height:0; }
+.page-rate-card .floating-actions { bottom:130px !important; }
+.page-rate-card:has(.estimate-summary[aria-expanded="true"]) .floating-actions { visibility:hidden; pointer-events:none; }
+.service-alternative { padding:1rem; margin-block:1rem; border-radius:1rem; background:#ecfeff; border:1px solid #a5f3fc; color:#164e63; }
+.service-alternative a { display:inline-block; margin-top:.5rem; color:#0e7490; font-weight:700; text-decoration:underline; }
+.pickup-page a:focus-visible { outline:3px solid #0a66c2; outline-offset:3px; }
+.pickup-page .service-alternative { max-width:100%; }
+@media(min-width:768px) { #estimatorCart { right:5rem !important; max-width:min(380px,calc(100vw - 7rem)); } }
+@media(max-width:767px) {
+  #estimatorCart { bottom:0 !important; left:.5rem !important; right:.5rem !important; width:auto !important; max-width:none !important; }
+  #estimatorCart #cartAction { padding-bottom:max(.75rem,env(safe-area-inset-bottom)); }
+  .page-rate-card .floating-actions { right:.75rem !important; }
+  .page-rate-card:has(.estimate-summary[aria-expanded="true"]) { padding-bottom:calc(60dvh + 24px) !important; }
+  .page-index .hero-bg h1 { font-size:clamp(1.8rem,8vw,2.5rem) !important; }
+  .pickup-header { flex-wrap:wrap; gap:.5rem; }
+  .account-input { max-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; scroll-behavior:auto !important; } }

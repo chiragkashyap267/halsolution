@@ -21,6 +21,10 @@ try {
         $data = json_decode($raw, true);
         if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) respond(['error' => 'Invalid request.'], 400);
     }
+    if ($action === 'session' && !accountConfigured()) {
+        respond(['user' => null, 'verifiedPhone' => null, 'csrfToken' => $_SESSION['csrf'],
+            'categories' => pickupCategories(), 'otpReady' => false, 'accountReady' => false]);
+    }
     $db = database(); pickupSchema($db);
     $config = configuration();
     $user = isset($_SESSION['user_id']) ? profile($db, (int)$_SESSION['user_id']) : null;
@@ -89,5 +93,9 @@ try {
     respond(['order' => pickupResult($db, $q->fetch())], 201);
 } catch (Throwable $e) {
     error_log('HAL pickup service error (' . get_class($e) . ').');
+    if (($_GET['action'] ?? 'session') === 'session' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        respond(['user' => null, 'verifiedPhone' => null, 'csrfToken' => $_SESSION['csrf'] ?? '',
+            'categories' => pickupCategories(), 'otpReady' => false, 'accountReady' => false]);
+    }
     respond(['error' => 'Pickup service is temporarily unavailable. Please try again shortly.'], 503);
 }

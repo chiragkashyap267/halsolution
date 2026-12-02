@@ -1,52 +1,51 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <script src="business.js?v=2" defer></script>
-    <script src="order-actions.js?v=1" defer></script>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book a pickup | HAL Solution</title>
-<link rel="stylesheet" href="account.css?v=4"><link rel="stylesheet" href="pickup.css?v=1">
-<script src="booking.js?v=3" defer></script>
-    <link rel="stylesheet" href="mobile.css?v=6">
-</head>
+<script defer="" src="business.js?v=10"></script>
+<script defer="" src="order-actions.js?v=1"></script>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Request Electronics Pickup | HAL Solution</title>
+<script defer="" src="booking.js?v=10"></script>
+<meta content="Request electronics and e-waste collection. Choose your items, add pickup details and send your request on WhatsApp without waiting for account setup." name="description"/><meta content="index, follow" name="robots"/><meta content="website" property="og:type"/><meta content="Request Electronics Pickup | HAL Solution" property="og:title"/><meta content="Request electronics and e-waste collection. Choose your items, add pickup details and send your request on WhatsApp without waiting for account setup." property="og:description"/><meta content="https://www.halsolution.com/booking.html" property="og:url"/><meta content="https://www.halsolution.com/images/social-preview.png" property="og:image"/><meta content="summary_large_image" name="twitter:card"/><meta content="Request Electronics Pickup | HAL Solution" name="twitter:title"/><meta content="Request electronics and e-waste collection. Choose your items, add pickup details and send your request on WhatsApp without waiting for account setup." name="twitter:description"/><meta content="https://www.halsolution.com/images/social-preview.png" name="twitter:image"/><link href="https://www.halsolution.com/booking.html" rel="canonical"/><link href="images/favicon.png" rel="icon"/><link href="images/apple-touch-icon.png" rel="apple-touch-icon"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Organization", "LocalBusiness"], "@id": "https://www.halsolution.com/#organization", "name": "HAL Solution Private Limited", "url": "https://www.halsolution.com/", "logo": "https://www.halsolution.com/images/logo.png", "email": "info@halsolution.com", "telephone": "+918851644415", "address": {"@type": "PostalAddress", "streetAddress": "K-58, Site V, UPSIDC", "addressLocality": "Greater Noida", "addressRegion": "Uttar Pradesh", "postalCode": "201308", "addressCountry": "IN"}, "areaServed": "Greater Noida and Delhi NCR", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:30", "closes": "19:30"}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.halsolution.com/"}, {"@type": "ListItem", "position": 2, "name": "Request Electronics Pickup", "item": "https://www.halsolution.com/booking.html"}]}, {"@type": "Service", "name": "Electronics and e-waste collection", "provider": {"@id": "https://www.halsolution.com/#organization"}, "areaServed": "Greater Noida and Delhi NCR", "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Electronics collection categories", "itemListElement": [{"@type": "OfferCatalog", "name": "IT and electronic equipment"}, {"@type": "OfferCatalog", "name": "Electrical appliances"}]}}]}</script><script defer="True" src="site.js?v=10"></script><link href="assets/styles.min.css?v=10" rel="stylesheet"/></head>
 <body class="pickup-page">
-<header class="pickup-header"><a class="site-brand" href="index.html" aria-label="HAL Solution home"><img src="images/logo.png" alt="HAL Solution Pvt. Ltd." class="site-logo" width="780" height="238" decoding="async"></a><a href="profile.html">My account</a></header>
+<header class="pickup-header"><a aria-label="HAL Solution home" class="site-brand" href="index.html"><img alt="HAL Solution Private Limited" class="site-logo" decoding="async" height="238" src="images/logo.png" width="780"/></a><a href="profile.html">My account</a></header>
 <main class="pickup-layout">
-<aside class="pickup-intro"><span class="account-eyebrow">SCRAP TO SOMETHING BETTER</span><h1>Make room.<br>We will pick it up.</h1><p>Verify your mobile, choose your scrap and tell us where to collect it.</p><ol><li>Verify your number</li><li>Select scrap &amp; location</li><li>Place your pickup order</li></ol><p class="pickup-help">Need a hand? <a href="contact.html">Contact HAL Solution</a></p></aside>
+<aside class="pickup-intro"><span class="account-eyebrow">SCRAP TO SOMETHING BETTER</span><h1>Make room.<br/>We will pick it up.</h1><p>Choose your electronics and pickup location. Request collection directly on WhatsApp or use SMS sign-in when available.</p><ol><li>Choose your electronics</li><li>Add collection details</li><li>Send your request and confirm availability</li></ol><p class="pickup-help">Need a hand? <a href="contact.html">Contact HAL Solution</a></p></aside>
 <div class="account-card pickup-card">
-<p id="pickup-status" class="account-status" role="status" aria-live="polite">Connecting...</p>
-<section id="pickup-auth" aria-label="Verify your mobile">
-    <h2 class="profile-title">Your number. Your account.</h2>
-    <p class="profile-description">Enter your mobile number. Verify the SMS code to sign in or create your customer account.</p>
-    <p id="otp-setup-note" class="account-status">SMS OTP setup is pending. For a pickup, <a href="contact.html" data-business-link="whatsapp" target="_blank" rel="noopener noreferrer">contact us on WhatsApp</a>.</p>
-    <form id="phone-form" class="account-form">
-        <div><label for="pickup-phone">Indian mobile number</label><input id="pickup-phone" class="account-input" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" pattern="(?:\+91)?[6-9][0-9]{9}" maxlength="13" placeholder="10-digit mobile number" required></div>
-        <button class="account-primary" type="submit" disabled>Send OTP</button>
-    </form>
-    <form id="otp-form" class="account-form" hidden>
-        <p>Code sent to <strong id="otp-number"></strong></p>
-        <div><label for="pickup-code">6-digit OTP</label><input id="pickup-code" class="account-input" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required><small>Valid for 5 minutes. Never share this code.</small></div>
-        <button class="account-primary" type="submit">Verify &amp; continue</button>
-        <div class="otp-actions"><button type="button" id="resend-otp" disabled>Resend OTP</button><button type="button" id="change-number">Change number</button></div>
-    </form>
-    <p class="account-note">By continuing, you agree to our <a href="terms.html">Terms</a>.</p>
+<p aria-live="polite" class="account-status" id="pickup-status" role="status">Connecting...</p>
+<section aria-label="Verify your mobile" id="pickup-auth">
+<h2 class="profile-title">Your number. Your account.</h2>
+<p class="profile-description">Enter your mobile number. Verify the SMS code to sign in or create your customer account.</p>
+<p class="account-status" id="otp-setup-note">SMS OTP setup is pending. For a pickup, <a data-business-link="whatsapp" href="contact.html" rel="noopener noreferrer" target="_blank">contact us on WhatsApp</a>.</p>
+<form class="account-form" id="phone-form">
+<div><label for="pickup-phone">Indian mobile number</label><input autocomplete="tel-national" class="account-input" id="pickup-phone" inputmode="tel" maxlength="13" name="phone" pattern="(?:\+91)?[6-9][0-9]{9}" placeholder="10-digit mobile number" required="" type="tel"/></div>
+<button class="account-primary" disabled="" type="submit">Send OTP</button>
+</form>
+<form class="account-form" hidden="" id="otp-form">
+<p>Code sent to <strong id="otp-number"></strong></p>
+<div><label for="pickup-code">6-digit OTP</label><input autocomplete="one-time-code" class="account-input" id="pickup-code" inputmode="numeric" maxlength="6" minlength="6" name="code" pattern="[0-9]{6}" required="" type="text"/><small>Valid for 5 minutes. Never share this code.</small></div>
+<button class="account-primary" type="submit">Verify &amp; continue</button>
+<div class="otp-actions"><button disabled="" id="resend-otp" type="button">Resend OTP</button><button id="change-number" type="button">Change number</button></div>
+</form>
+<p class="account-note">By continuing, you agree to our <a href="terms.html">Terms</a>.</p>
 </section>
-<section id="pickup-verified" class="verified-banner" hidden><p>Mobile verified: <strong id="verified-number"></strong></p><button type="button" id="verify-again">Verify another number</button></section>
-<form id="pickup-form" class="account-form">
-<fieldset id="pickup-fields" disabled>
-<legend class="profile-title">Schedule your pickup</legend>
-<div><label for="pickup-name">Your name</label><input id="pickup-name" class="account-input" name="name" autocomplete="name" maxlength="150" required></div>
+<section class="verified-banner" hidden="" id="pickup-verified"><p>Mobile verified: <strong id="verified-number"></strong></p><button id="verify-again" type="button">Verify another number</button></section>
+<form class="account-form" id="pickup-form">
+<fieldset disabled="" id="pickup-fields">
+<legend class="profile-title">Schedule your pickup</legend><div hidden="" id="guest-phone-row"><label for="guest-phone">Mobile number</label><input autocomplete="tel-national" class="account-input" id="guest-phone" inputmode="numeric" maxlength="10" name="guest_phone" pattern="[6-9][0-9]{9}" type="tel"/></div>
+<div><label for="pickup-name">Your name</label><input autocomplete="name" class="account-input" id="pickup-name" maxlength="150" name="name" required=""/></div>
 <fieldset class="scrap-fieldset"><legend>What are you selling?</legend><p class="field-help">Choose one or more categories. Approximate quantities are optional.</p><div id="scrap-categories"></div></fieldset>
-<div class="pickup-section"><h2>Pickup location</h2><div class="otp-actions"><button type="button" id="detect-location">Use current location</button><button type="button" id="clear-location" hidden>Remove pin</button></div><p id="location-status" class="field-help" role="status" aria-live="polite">Enter your full address, or add your current location pin.</p></div>
-<div><label for="pickup-address">Address / house number / landmark</label><textarea id="pickup-address" class="account-input" name="address" autocomplete="street-address" maxlength="500" rows="3"></textarea></div>
-<div class="pickup-grid"><div><label for="pickup-city">City</label><input id="pickup-city" class="account-input" name="city" autocomplete="address-level2" maxlength="100"></div><div><label for="pickup-pincode">Pincode</label><input id="pickup-pincode" class="account-input" name="pincode" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6"></div></div>
-<div class="pickup-grid"><div><label for="pickup-date">Preferred date (optional)</label><input id="pickup-date" class="account-input" name="date" type="date"></div><div><label for="pickup-slot">Preferred time</label><select id="pickup-slot" class="account-input" name="slot"><option value="flexible">Flexible</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option></select></div></div>
-<div><label for="pickup-notes">Notes (optional)</label><textarea id="pickup-notes" class="account-input" name="notes" maxlength="500" rows="2" placeholder="Access instructions or details about your scrap"></textarea></div>
+<div class="pickup-section"><h2>Pickup location</h2><div class="otp-actions"><button id="detect-location" type="button">Use current location</button><button hidden="" id="clear-location" type="button">Remove pin</button></div><p aria-live="polite" class="field-help" id="location-status" role="status">Enter your full address, or add your current location pin.</p></div>
+<div><label for="pickup-address">Address / house number / landmark</label><textarea autocomplete="street-address" class="account-input" id="pickup-address" maxlength="500" name="address" rows="3"></textarea></div>
+<div class="pickup-grid"><div><label for="pickup-city">City</label><input autocomplete="address-level2" class="account-input" id="pickup-city" maxlength="100" name="city"/></div><div><label for="pickup-pincode">Pincode</label><input autocomplete="postal-code" class="account-input" id="pickup-pincode" inputmode="numeric" maxlength="6" name="pincode" pattern="[1-9][0-9]{5}"/></div></div>
+<div class="pickup-grid"><div><label for="pickup-date">Preferred date (optional)</label><input class="account-input" id="pickup-date" name="date" type="date"/></div><div><label for="pickup-slot">Preferred time</label><select class="account-input" id="pickup-slot" name="slot"><option value="flexible">Flexible</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option></select></div></div>
+<div><label for="pickup-notes">Notes (optional)</label><textarea class="account-input" id="pickup-notes" maxlength="500" name="notes" placeholder="Access instructions or details about your scrap" rows="2"></textarea></div>
 <p class="field-help">Your request is subject to pickup availability. Our team will confirm the collection time.</p>
 </fieldset>
-<button type="submit" class="account-primary" id="place-order" disabled>Place pickup order</button>
+<button class="account-primary" disabled="" id="place-order" type="submit">Place pickup order</button><a class="account-primary" hidden="" id="guest-send" rel="noopener noreferrer" target="_blank">Open WhatsApp &amp; send request</a>
 </form>
-<section id="pickup-confirmation" class="pickup-confirmation" tabindex="-1" hidden><span class="account-eyebrow">REQUEST RECEIVED</span><h2>Your pickup request is saved.</h2><p>Order number</p><strong id="order-reference"></strong><p id="order-summary"></p><p id="notification-status" role="status"></p><p>Our team will contact you to confirm collection availability.</p><a id="share-order" class="account-primary" href="contact.html" target="_blank" rel="noopener noreferrer" hidden>Send order on WhatsApp</a><a id="download-receipt" class="receipt-button" href="profile.html">Download receipt</a><a href="profile.html">View my orders</a><a href="booking.html">Book another pickup</a></section>
+<section class="pickup-confirmation" hidden="" id="pickup-confirmation" tabindex="-1"><span class="account-eyebrow">REQUEST RECEIVED</span><h2>Your pickup request is saved.</h2><p>Order number</p><strong id="order-reference"></strong><p id="order-summary"></p><p id="notification-status" role="status"></p><p>Our team will contact you to confirm collection availability.</p><a class="account-primary" hidden="" href="contact.html" id="share-order" rel="noopener noreferrer" target="_blank">Send order on WhatsApp</a><a class="receipt-button" href="profile.html" id="download-receipt">Download receipt</a><a href="profile.html">View my orders</a><a href="booking.html">Book another pickup</a></section>
 </div>
-</main><footer class="pickup-footer">HAL Solution &middot; <a href="terms.html">Terms</a> &middot; <a href="contact.html">Contact us</a></footer>
+</main><footer class="pickup-footer">HAL Solution · <a href="terms.html">Terms</a> · <a href="contact.html">Contact us</a></footer>
 </body></html>

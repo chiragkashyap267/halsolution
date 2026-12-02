@@ -2,7 +2,7 @@
     window.HALContent = fetch('api/content.php', {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Website settings unavailable.');
         return response.json();
-    });
+    }).catch(() => fetch('content-defaults.json').then(response => { if (!response.ok) throw new Error('Catalog unavailable.'); return response.json(); }));
     window.HALBusiness = window.HALContent.then(content => content.settings).catch(() => fetch('business-config.json', {cache:'no-cache'}).then(r=>r.json())).then(config => {
         if (!/^\+[1-9][0-9]{7,14}$/.test(config.phone)) throw new Error('Invalid business number.');
         const phone = config.phone;

@@ -1,6 +1,6 @@
 // One published catalog powers cards, calculators and stored estimates.
 window.HALContent.then(content => {
-    const products = content.products;
+    const products = content.products.filter(item => ['ewaste', 'appliances'].includes(item.category));
     document.querySelectorAll('[data-catalog-count]').forEach(node => {node.textContent = products.length;});
     const money = value => Number(value).toLocaleString('en-IN', {maximumFractionDigits:2});
     const optionFor = (item, value) => { const option = document.createElement('option'); option.value = value; option.textContent = `${item.name} — ₹${money(item.price)} / ${item.unit}`; return option; };
@@ -54,7 +54,7 @@ window.HALContent.then(content => {
             const img = card.querySelector('img'); img.src = item.img; img.alt = item.name;
             const price = card.querySelector('p'), unit = document.createElement('span'); unit.className = 'text-xs font-normal text-slate-500'; unit.textContent = '/' + item.unit;
             price.replaceChildren(document.createTextNode('₹' + money(item.price)), unit);
-            card.querySelector('h4').textContent = item.name;
+            card.querySelector('h3, h4').textContent = item.name;
             card.removeAttribute('onclick'); card.addEventListener('click', () => {homeSelect.value = `${item.price},${item.unit}`; homeSelect.selectedIndex = products.indexOf(item); onHpCalcChange(); homeSelect.scrollIntoView({behavior:'smooth',block:'center'});});
         });
     }

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tests/
+Disallow: /login.html
+Disallow: /profile.html
+Sitemap: https://www.halsolution.com/sitemap.xml

@@ -118,6 +118,14 @@
         try {
             const result = await request('session');
             renderUser(result.user);
+            if (result.accountReady === false && profileForm) {
+                profileForm.hidden = true;
+                document.querySelector('.order-history').hidden = true;
+                const note = document.createElement('section'); note.className='service-alternative';
+                const text = document.createElement('p'); text.textContent='Account history is unavailable while sign-in is being configured. You can still request collection without an account.';
+                const link = document.createElement('a'); link.href='booking.html'; link.textContent='Request an electronics pickup';
+                note.append(text,link); profileForm.before(note); message(); return;
+            }
             if (authForms.length && result.user) return location.replace('profile.html');
             if (profileForm && !result.user) return location.replace('login.html');
             authForms.forEach(form => form.querySelector('[type="submit"]').disabled = false);

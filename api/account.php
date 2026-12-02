@@ -28,12 +28,15 @@ try {
         respond(['user' => null, 'csrfToken' => $_SESSION['csrf']]);
     }
 
+    if ($action === 'session' && !accountConfigured()) {
+        respond(['user' => null, 'csrfToken' => $_SESSION['csrf'], 'accountReady' => false]);
+    }
     $db = database();
     if ($action === 'session') {
         $user = isset($_SESSION['user_id']) ? profile($db, (int)$_SESSION['user_id']) : null;
         if ($user) $_SESSION['last_active'] = time();
         else unset($_SESSION['user_id']);
-        respond(['user' => $user, 'csrfToken' => $_SESSION['csrf']]);
+        respond(['user' => $user, 'csrfToken' => $_SESSION['csrf'], 'accountReady' => true]);
     }
     if ($action === 'register' || $action === 'login') {
         $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
@@ -98,5 +101,8 @@ try {
     }
 } catch (Throwable $e) {
     error_log('HAL account service error (' . get_class($e) . ').');
+    if (($_GET['action'] ?? 'session') === 'session' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        respond(['user' => null, 'csrfToken' => $_SESSION['csrf'] ?? '', 'accountReady' => false]);
+    }
     respond(['error' => 'Account service is temporarily unavailable. Please try again shortly.'], 503);
 }

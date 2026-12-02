@@ -1,0 +1,44 @@
+name: Deploy website to GoDaddy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godaddy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build production stylesheet
+        run: |
+          npm ci
+          npm run build:css
+      - name: Package public website files
+        run: python scripts/package-site.py
+      - name: Deploy over encrypted FTP
+        env:
+          GODADDY_FTP_HOST: ${{ secrets.GODADDY_FTP_HOST }}
+          GODADDY_FTP_USER: ${{ secrets.GODADDY_FTP_USER }}
+          GODADDY_FTP_PASSWORD: ${{ secrets.GODADDY_FTP_PASSWORD }}
+          GODADDY_FTP_DIR: ${{ secrets.GODADDY_FTP_DIR }}
+        run: python scripts/deploy-godaddy.py
+      - name: Check public homepage and content API
+        run: |
+          curl --fail --silent --show-error --retry 3 https://www.halsolution.com/ -o /dev/null
+          curl --fail --silent --show-error --retry 3 https://www.halsolution.com/api/content.php -o /dev/null
