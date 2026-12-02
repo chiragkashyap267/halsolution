@@ -6,6 +6,8 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const context=await browser.newContext({reducedMotion:'reduce'});
+ // Keep general layout checks independent of Google's third-party loading speed.
+ await context.route('https://www.google.com/maps?**',route=>route.fulfill({contentType:'text/html',body:'<html><body style="background:#edf5ef">Map embed</body></html>'}));
  const page=await context.newPage(); const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const report=[];
@@ -97,10 +99,27 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
   assert.ok(visual.border>=1.5,'Hero outline must be visible');assert.ok(visual.input.x>=0&&visual.input.right<=width&&visual.input.width>100&&visual.input.height>=44);
   assert.equal(visual.drift,'hero-drift');assert.ok(visual.rings.every(name=>name==='step-breathe'));
   assert.ok(Math.max(...visual.cardHeights)-Math.min(...visual.cardHeights)<=1,'Step cards must align');
+  if(width===1440){
+   const connectors=await page.evaluate(()=>['.steps-list','.journey-list'].map(selector=>{
+    const list=document.querySelector(selector),r=list.getBoundingClientRect(),line=getComputedStyle(list,'::before');
+    const icons=[...list.querySelectorAll(selector==='.steps-list'?'.circle-outer':'.journey-icon')].map(n=>n.getBoundingClientRect());
+    return {y:r.top+parseFloat(line.top),left:r.left+parseFloat(line.left),right:r.right-parseFloat(line.right),icons:icons.map(n=>({x:n.x+n.width/2,y:n.y+n.height/2}))};
+   }));
+   for(const c of connectors){assert.ok(c.icons.every(i=>Math.abs(i.y-c.y)<=1),'Connector must run through icon centres');assert.ok(Math.abs(c.left-c.icons[0].x)<=1);assert.ok(Math.abs(c.right-c.icons.at(-1).x)<=1);}
+  }
+  const pill=await page.locator('.calculator-pill').evaluate(n=>({color:getComputedStyle(n).color,bg:getComputedStyle(n).backgroundColor}));
+  assert.equal(pill.color,'rgb(7, 86, 108)');assert.equal(pill.bg,'rgb(225, 244, 250)');
   await page.screenshot({path:out+'/hero-motion-'+width+'.png'});
   await page.locator('section:has(.step-card)').scrollIntoViewIfNeeded();
   await page.screenshot({path:out+'/steps-motion-'+width+'.png'});
  }
+ await page.goto(base+'/about.html',{waitUntil:'networkidle'});
+ assert.equal(await page.locator('main i,main svg').count(),0,'About must contain no decorative icons');
+ assert.ok(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(await page.locator('main').innerText()),'About must contain no emojis');
+ await page.goto(base+'/terms.html',{waitUntil:'networkidle'});
+ assert.equal(await page.locator('.legal-toc a').count(),2);assert.equal(await page.locator('.legal-section').count(),2);
+ await page.goto(base+'/contact.html',{waitUntil:'networkidle'});
+ const map=page.locator('[data-business-map-embed]');assert.equal(await map.count(),1);assert.match(await map.getAttribute('src'),/google\.com\/maps\?q=.+output=embed/);
  assert.deepEqual(errors,[],errors.join('\n'));
  fs.writeFileSync(out+'/report.json',JSON.stringify({layouts:report.length,functional:'passed',errors,report},null,2));
  await browser.close();console.log('PASS: '+report.length+' page/viewport checks; booking fallback, phone validation, navigation, estimator, callback, 8 articles, session APIs.');

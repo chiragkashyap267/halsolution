@@ -13,6 +13,7 @@
         document.querySelectorAll('[data-setting]').forEach(node=>{const value=config[node.dataset.setting];if(typeof value==='string')node.textContent=value;});
         document.querySelectorAll('a[href^="mailto:"]').forEach(link=>{link.href='mailto:'+config.email;link.textContent=config.email;});
         document.querySelectorAll('[data-business-map]').forEach(link=>{link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(config.address);});
+        document.querySelectorAll('[data-business-map-embed]').forEach(frame=>{const url=new URL('https://www.google.com/maps');url.searchParams.set('q',config.address);url.searchParams.set('output','embed');if(frame.getAttribute('src')!==url.href)frame.src=url.href;});
         return {...config,phone,display,whatsapp};
     });
     window.HALBusiness.catch(()=>{});
