@@ -34,3 +34,64 @@ select + .fa-chevron-down, select + i { pointer-events:none; }
   .account-input { max-width:100%; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; scroll-behavior:auto !important; } }
+
+/* One type family, with real 400–700 weights and a calmer scale. */
+body, body.font-sans, .pickup-page, .font-hand, .font-serif {
+  font-family:'Poppins',Arial,sans-serif !important;
+  font-synthesis:none;
+}
+body { font-size:15px; line-height:1.65; }
+button, input, select, textarea { font-family:'Poppins',Arial,sans-serif; }
+h1, h2, h3, h4, h5, h6 { font-family:'Poppins',Arial,sans-serif; font-synthesis:none; letter-spacing:-.02em; }
+.font-black, .font-extrabold { font-weight:700 !important; }
+.site-header nav, .site-nav-link { font-size:14px; }
+body h1, .page-index .hero-bg h1 { font-size:clamp(1.875rem,3.5vw,3rem) !important; font-weight:700; line-height:1.22 !important; }
+body section > h2, body section > div > h2 { font-size:clamp(1.5rem,2.7vw,2.125rem) !important; line-height:1.3 !important; }
+.page-rate-card .product-info .item-name { font-size:1rem !important; font-weight:600 !important; line-height:1.45; }
+.page-rate-card .product-info > p { font-size:.8125rem; line-height:1.6; }
+.page-rate-card .product-rate .item-price { font-size:1.375rem; font-weight:600 !important; }
+.page-rate-card .product-badge, .page-rate-card .product-calculate { font-weight:600 !important; }
+.page-rate-card aside h3 { font-size:1.125rem; font-weight:600 !important; }
+.page-rate-card aside a { font-size:.875rem; font-weight:500 !important; }
+#hp-payout, #calc-total-payout { font-size:clamp(1.875rem,4vw,2.75rem) !important; }
+[data-home-product] h3 { font-size:.875rem; font-weight:600 !important; }
+#mobile-menu nav { font-size:1rem; }
+@media(max-width:767px) {
+  body { font-size:14px; }
+  body h1, .page-index .hero-bg h1 { font-size:clamp(1.75rem,7.5vw,2rem) !important; }
+  body section > h2, body section > div > h2 { font-size:1.5rem !important; }
+  .page-rate-card .product-info .item-name { font-size:.9375rem !important; }
+}
+
+/* Shared heading hierarchy and vertical rhythm across every public page. */
+:root {
+  --type-h1:clamp(2rem,3.5vw,3rem);
+  --type-h2:clamp(1.5rem,2.5vw,2rem);
+  --type-h3:1.25rem;
+  --type-h4:1.125rem;
+  --section-space:clamp(2.5rem,5vw,4rem);
+}
+body h1, .page-index .hero-bg h1 { font-size:var(--type-h1) !important; line-height:1.2 !important; font-weight:700 !important; margin:0 0 1rem !important; }
+body h2, body section > h2, body section > div > h2 { font-size:var(--type-h2) !important; line-height:1.3 !important; font-weight:600 !important; margin:0 0 .875rem !important; }
+body h3 { font-size:var(--type-h3) !important; line-height:1.4 !important; font-weight:600 !important; margin:0 0 .625rem !important; }
+body h4 { font-size:var(--type-h4) !important; line-height:1.4 !important; font-weight:600 !important; margin:0 0 .5rem !important; }
+body h5 { font-size:1rem !important; line-height:1.5 !important; font-weight:600 !important; margin:0 0 .5rem !important; }
+body h6 { font-size:.875rem !important; line-height:1.5 !important; font-weight:600 !important; margin:0 0 .5rem !important; }
+body p { line-height:1.65; }
+.page-index > section:not(.hero-bg) { padding-block:var(--section-space) !important; }
+.page-index .hero-bg { padding-block:clamp(2.5rem,6vw,5rem) !important; }
+.page-index section > .text-center { margin-bottom:2rem !important; }
+.page-rate-card .product-info .item-name { font-size:1rem !important; margin-bottom:.375rem !important; }
+.page-rate-card .category-copy h2, .pickup-section h2 { font-size:1.25rem !important; margin-bottom:.375rem !important; }
+.page-rate-card aside h3 { font-size:1.125rem !important; }
+.page-rate-card .estimate-summary h3 { font-size:.875rem !important; margin:0 !important; }
+[data-home-product] h3 { font-size:.875rem !important; margin-bottom:.375rem !important; }
+.article-content h2 { margin-top:2rem !important; }
+.article-content h3 { margin-top:1.5rem !important; }
+.article-content p { margin-bottom:1.25rem; }
+.contact-banner h3 { font-size:var(--type-h2) !important; }
+@media(max-width:767px) {
+  :root { --type-h1:1.875rem; --type-h2:1.5rem; --type-h3:1.125rem; --type-h4:1rem; }
+  .page-rate-card .product-info .item-name { font-size:.9375rem !important; }
+  .page-index .hero-bg [data-setting="heroSubtitle"] { font-size:1rem !important; margin-bottom:2rem !important; }
+}
