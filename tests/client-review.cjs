@@ -59,6 +59,7 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
  await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>!document.getElementById('pickup-fields').disabled);
  await page.unroute('**/api/pickup.php?**');
  await page.goto(base+'/rate-card.html',{waitUntil:'networkidle'});
+ assert.ok(await page.locator('.estimate-summary').evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'Collapsed estimator must be fully inside the viewport, including an empty cart');
  assert.deepEqual(await page.locator('.category-section').evaluateAll(nodes=>nodes.map(n=>n.id)),['appliances','ewaste']);
  await page.evaluate(()=>{estimateItems={};addToEstimate('Desktop Computer CPU',400,'unit',11);addToEstimate('Laptop (Dead / Scrap)',400,'unit',1);});
  assert.equal(await page.locator('#cartItemCount').innerText(),'2 items chosen');

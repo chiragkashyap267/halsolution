@@ -16,7 +16,7 @@ Eight separate electronics guides replace the duplicate article destinations. Ea
 
 ## Layout, accessibility and SEO
 
-Estimator counts distinct products, limits its expanded height and reserves bottom space; floating actions hide while expanded. Calculator selects suppress the native duplicate chevron. Prices use weight 700 without shadow/faux-bold artifacts. Desktop/mobile navigation order and active states match. Overflow and blog filter scrolling are constrained. Empty image placeholders and headings were removed. A transparent SVG footer wordmark replaces the white logo box.
+Estimator counts distinct products, limits its expanded height and reserves bottom space; floating actions hide while expanded. Calculator selects suppress the native duplicate chevron. Prices use real font weights without shadow/faux-bold artifacts. Desktop/mobile navigation order and active states match. Overflow and blog filter scrolling are constrained. Empty image placeholders and headings were removed. The original header logo is reused in the professional shared footer and as the favicon. Edit `templates/footer.html` and run `python scripts/sync-footer.py` to keep all 18 public footers synchronized.
 
 Public pages include unique descriptions/canonicals, robots directives, icons, Open Graph/Twitter metadata and structured data (Organization/LocalBusiness, WebSite, breadcrumbs, Service/OfferCatalog, ContactPage and BlogPosting where relevant). No unsupported certification claim is embedded in schema. The root includes sitemap.xml and robots.txt.
 
