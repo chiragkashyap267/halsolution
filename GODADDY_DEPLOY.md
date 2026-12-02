@@ -12,7 +12,7 @@ The workflow `.github/workflows/deploy-godaddy.yml` builds the stylesheet, packa
 
 | Secret | Value |
 | --- | --- |
-| `GODADDY_FTP_HOST` | FTP server hostname, without `https://`, a port or a path |
+| `GODADDY_FTP_HOST` | Retained for reference; workflow uses the verified server `p3plzcpnl454193.prod.phx3.secureserver.net` because `ftp.halsolution.com` has no DNS record |
 | `GODADDY_FTP_USER` | Full username of the dedicated deployment account |
 | `GODADDY_FTP_PASSWORD` | That account's password |
 | `GODADDY_FTP_DIR` | `/` when the FTP account is already restricted to public_html; otherwise use the existing website directory exposed to that FTP account |

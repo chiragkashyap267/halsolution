@@ -33,7 +33,8 @@ jobs:
         run: python scripts/package-site.py
       - name: Deploy over encrypted FTP
         env:
-          GODADDY_FTP_HOST: ${{ secrets.GODADDY_FTP_HOST }}
+          # Verified cPanel server; ftp.halsolution.com has no DNS record.
+          GODADDY_FTP_HOST: p3plzcpnl454193.prod.phx3.secureserver.net
           GODADDY_FTP_USER: ${{ secrets.GODADDY_FTP_USER }}
           GODADDY_FTP_PASSWORD: ${{ secrets.GODADDY_FTP_PASSWORD }}
           GODADDY_FTP_DIR: ${{ secrets.GODADDY_FTP_DIR }}
