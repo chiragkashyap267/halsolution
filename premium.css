@@ -1,0 +1,122 @@
+/* Presentation-only refinement. Content, links and interaction behavior stay intact. */
+:root {
+  --radius-ui:10px;
+  --type-h1:clamp(1.875rem,3vw,2.25rem);
+  --type-h2:1.5rem;
+  --type-h3:1.125rem;
+  --type-h4:1rem;
+  --section-space:48px;
+  --surface-border:#e2e8f0;
+}
+body { color:#243247; background:#f8fafc; font-size:14px; line-height:1.75; }
+body h1, .page-index .hero-bg h1 { font-weight:600 !important; letter-spacing:-.035em; line-height:1.25 !important; }
+body h2, body h3, body h4 { letter-spacing:-.02em; }
+.font-black, .font-extrabold, .font-bold { font-weight:600 !important; }
+body [class*="rounded"], .account-card, .scrap-option, .pickup-confirmation,
+#estimatorCart, .site-footer .footer-primary,
+button, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  border-radius:var(--radius-ui) !important;
+}
+body [class*="shadow"] { box-shadow:0 1px 3px rgb(15 23 42 / 4%) !important; }
+body button:hover, body a:hover, body .product-card:hover, body [data-home-product]:hover { transform:none !important; }
+body .animate-blob, body [class*="blur-3xl"], body [class*="blur-2xl"] { visibility:hidden; pointer-events:none; }
+body .float-1, body .float-2, body .float-3 { animation:none; opacity:.15; }
+.site-header { background:#fff !important; backdrop-filter:none; border-bottom:1px solid #e8edf3; box-shadow:none !important; }
+.site-header > div { height:72px; }
+.site-header nav, .site-nav-link { font-size:13px; font-weight:500; }
+.site-brand .site-logo { max-height:50px; width:168px; }
+.page-index .hero-bg { background:#fff; background-image:none; }
+.page-index .hero-bg [data-setting="heroSubtitle"] { font-size:15px !important; line-height:1.8; margin-bottom:32px !important; }
+.page-index section p.text-xl, .page-index section p.text-lg { font-size:15px !important; line-height:1.8; }
+.page-index section > .text-center { margin-bottom:28px !important; }
+.page-index section > div.bg-gradient-to-br:not(:has(#hp-calc-item)) { background:#fff !important; background-image:none !important; border:1px solid var(--surface-border) !important; padding:28px !important; }
+.page-index section > div.bg-gradient-to-br:not(:has(#hp-calc-item)) [class*="bg-gradient"] { background:#f1f5f9 !important; color:#0e7490 !important; }
+.page-index #recyclables { background-image:none !important; }
+.page-index #recyclables a { background:#fff !important; border-color:var(--surface-border) !important; }
+.page-index .group > div[class*="w-[120px]"] { width:64px !important; height:64px !important; border:1px solid var(--surface-border) !important; background:#f8fafc !important; }
+.page-index .group > div[class*="w-[120px]"] > div { font-size:22px !important; }
+[data-home-product] { border-color:var(--surface-border) !important; background:#fff !important; padding:16px !important; }
+[data-home-product] h3 { min-height:2.8em; }
+.circle-outer { width:72px !important; height:72px !important; margin:0 auto 20px !important; border:1px solid var(--surface-border); box-shadow:none !important; }
+.circle-mid, .circle-inner { width:56px !important; height:56px !important; background:#f1f5f9 !important; box-shadow:none !important; border:0 !important; }
+.circle-inner i { font-size:20px; color:#0e7490; }
+.page-about main, .page-terms main { padding-block:48px !important; }
+.page-about main > p { margin-bottom:28px !important; }
+.page-about main p, .page-terms main p, .page-contact main p { font-size:14px !important; line-height:1.85 !important; }
+.page-about main .bg-white, .page-terms main .bg-white { padding:24px !important; box-shadow:none !important; }
+.page-about main .bg-hal-900 { background:#fff !important; color:#243247 !important; border:1px solid var(--surface-border); padding:24px !important; }
+.page-about main .bg-hal-900 h2 { color:#0f172a !important; }
+.page-about main .bg-hal-900 p { color:#64748b !important; }
+.page-about main .bg-hal-900 [class*="bg-white/"] { background:#f8fafc !important; border-color:#e2e8f0 !important; }
+.page-about main .bg-hal-900 [class*="bg-white/"] p { color:#0e7490 !important; font-size:14px !important; }
+.page-about main .mb-12 { margin-bottom:28px !important; }
+.page-about main .mb-6, .page-terms main .mb-6 { margin-bottom:16px !important; }
+.page-blog h1 + p, .page-rate-card main > div:first-child p { font-size:15px !important; }
+.page-contact #main-content { background:#f8fafc !important; background-image:none !important; padding-block:40px !important; }
+.page-contact #main-content > div > p { font-size:15px !important; line-height:1.8; }
+.page-contact button[class*="bg-gradient"] { background:#0a66c2 !important; background-image:none !important; font-size:13px !important; padding:12px 16px !important; }
+.page-contact section div.w-14, .page-contact section div.w-16 { width:44px !important; height:44px !important; background:#f1f5f9 !important; background-image:none !important; color:#0e7490 !important; font-size:19px !important; }
+.page-rate-card .product-card { padding:18px; gap:14px; border-color:var(--surface-border); box-shadow:none !important; }
+.page-rate-card .product-card:hover { border-color:#cbd5e1; }
+.page-rate-card .product-media { width:80px !important; height:80px !important; }
+.page-rate-card .product-card { grid-template-columns:80px minmax(0,1fr); }
+.page-rate-card .product-info .item-name { font-size:15px !important; font-weight:500 !important; }
+.page-rate-card .product-info > p { font-size:12px; line-height:1.75; }
+.page-rate-card .product-rate .item-price { font-size:20px; }
+.page-rate-card .product-actions > button { font-size:12px; font-weight:500 !important; box-shadow:none !important; }
+.page-rate-card .product-add { background:#0a66c2 !important; }
+.page-rate-card .product-badge, .page-rate-card .category-badge { color:#475569 !important; background:#f1f5f9 !important; border-color:#e2e8f0 !important; font-size:11px; font-weight:500 !important; }
+.page-rate-card .category-heading { margin-bottom:20px !important; }
+.page-rate-card .category-section { margin-bottom:40px !important; }
+.page-rate-card aside > div { padding:20px !important; box-shadow:none !important; }
+.page-rate-card aside a { font-size:13px; }
+
+/* The calculators use the same quiet white surface as the product cards. */
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) {
+  background:#fff !important; background-image:none !important; color:#0f172a !important;
+  border:1px solid var(--surface-border) !important; padding:24px !important; box-shadow:none !important;
+}
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is(h2,h3) { color:#0f172a; font-size:22px !important; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is(p,label,[class*="text-cyan"],[class*="text-white"],[class*="text-hal-accent"]) { color:#64748b !important; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is(label,[data-ui-badge]) { font-size:11px !important; font-weight:500 !important; letter-spacing:.03em; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is([class*="bg-white/"],[class*="bg-slate-800"]) { background:#f8fafc !important; border-color:#e2e8f0 !important; color:#475569 !important; backdrop-filter:none; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is(select,input:not([type="range"])) { color:#243247 !important; background:#fff !important; border:1px solid #e2e8f0; font-size:14px; font-weight:500 !important; padding-block:11px; box-shadow:none !important; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) input[type="range"] { background:#e2e8f0 !important; height:5px; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) button { background:#f1f5f9 !important; color:#475569 !important; border:1px solid #e2e8f0; font-size:12px; font-weight:500 !important; box-shadow:none !important; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) .calculator-action { background:#0a66c2 !important; background-image:none !important; color:#fff !important; border-color:#0a66c2 !important; font-size:13px; min-height:44px; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) .calculator-action.bg-white { background:#fff !important; color:#0a66c2 !important; border-color:#d6e1ec !important; }
+:is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) .calculator-action span { color:inherit !important; }
+.catalog-calculator .calculator-heading { gap:16px; margin-bottom:24px !important; padding-bottom:20px !important; border-color:#e2e8f0 !important; }
+.catalog-calculator .calculator-layout { gap:24px !important; }
+.catalog-calculator .calculator-result { background:#f8fafc !important; border:1px solid #e2e8f0 !important; padding:24px !important; box-shadow:none !important; }
+.catalog-calculator .calculator-actions { margin-top:20px !important; padding-top:20px !important; border-color:#e2e8f0 !important; }
+#hp-payout, #calc-total-payout { color:#0f172a !important; font-size:30px !important; font-weight:600 !important; letter-spacing:-.035em; }
+#hp-qty-badge, #calc-qty-badge { color:#475569 !important; background:#f1f5f9 !important; font-size:12px; font-weight:500 !important; }
+.page-rate-card .estimate-summary { background:#fff !important; background-image:none !important; color:#0f172a; border-bottom:1px solid #e2e8f0; padding:14px 16px; }
+.page-rate-card .estimate-summary :is(p,i,[class*="text-hal-"]) { color:#64748b !important; }
+.page-rate-card .estimate-summary h3 { color:#0f172a !important; font-weight:500 !important; }
+.page-rate-card .estimate-summary-label > div:first-child { background:#f1f5f9 !important; }
+#estimatorCart { box-shadow:0 4px 20px rgb(15 23 42 / 8%) !important; border:1px solid #dbe3ec; }
+#cartTotal { color:#0a66c2 !important; font-size:20px; font-weight:600 !important; }
+#cartAction button { background:#0a66c2 !important; background-image:none !important; color:#fff !important; box-shadow:none !important; }
+.floating-actions { gap:10px !important; }
+.floating-actions > a, .floating-actions > button { width:44px !important; height:44px !important; background:#1267a8 !important; box-shadow:none !important; font-size:17px !important; }
+.floating-actions > [data-business-link="whatsapp"] { background:#16856f !important; }
+.account-card, .scrap-option { box-shadow:none !important; border-color:#e2e8f0; }
+.account-primary { background:#0a66c2 !important; background-image:none !important; font-size:14px; font-weight:500; box-shadow:none !important; }
+.site-footer .footer-cta-title { font-size:21px !important; font-weight:500 !important; }
+.site-footer .footer-cta, .site-footer .footer-grid { padding-block:32px; }
+.site-footer .footer-primary { font-size:13px; min-height:44px; font-weight:500; }
+@media(max-width:767px) {
+  :root { --type-h1:1.75rem; --type-h2:1.375rem; --type-h3:1rem; --section-space:32px; }
+  .site-header > div { height:64px; }
+  .site-brand .site-logo { width:148px; max-height:44px; }
+  .page-about main, .page-terms main { padding-block:32px !important; }
+  .page-about main .bg-white, .page-terms main .bg-white { padding:20px !important; }
+  :is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) { padding:20px 16px !important; }
+  :is(.catalog-calculator, .page-index .bg-gradient-to-br:has(#hp-calc-item)) :is(h2,h3) { font-size:19px !important; }
+  .catalog-calculator .calculator-result { padding:20px 16px !important; }
+  #hp-payout, #calc-total-payout { font-size:28px !important; }
+  .page-rate-card .product-card { padding:16px; }
+  .site-footer .footer-cta-title { font-size:19px !important; }
+}
