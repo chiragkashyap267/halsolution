@@ -9,8 +9,9 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
  const page=await context.newPage(); const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const report=[];
- const pages=['index.html','rate-card.html','blog.html','about.html','contact.html','terms.html','booking.html','login.html','profile.html','blog-electronics-pickup-guide.html'];
- for(const width of [320,375,390,768,1440]){
+ const excluded=new Set(['admin.html','dashboard.html','enterprise.html','executive.html']);
+ const pages=fs.readdirSync('.').filter(name=>name.endsWith('.html')&&!excluded.has(name));
+ for(const width of [320,375,390,768,1024,1440]){
   await page.setViewportSize({width,height:900});
   for(const file of pages){
    const response=await page.goto(base+'/'+file,{waitUntil:'networkidle',timeout:60000});
@@ -28,6 +29,7 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
    assert.ok(issue.described&&issue.canonical,file+' SEO metadata');
    if(width===375||width===1440) await page.screenshot({path:out+'/'+file.replace('.html','')+'-'+width+'.png',fullPage:true});
   }
+  console.log('Layout checks passed at '+width+'px ('+pages.length+' public pages)');
  }
  await page.setViewportSize({width:375,height:812});
  await page.goto(base+'/index.html',{waitUntil:'networkidle'});
@@ -77,6 +79,28 @@ const out='.local-tests/client-review'; fs.mkdirSync(out,{recursive:true});
  await page.locator('[data-filter="ewaste"]').click();assert.equal(await page.locator('.article-card:visible').count(),8);
  for(const href of links){await page.goto(base+'/'+href,{waitUntil:'networkidle'});const schema=await page.locator('script[type="application/ld+json"]').allTextContents();schema.forEach(JSON.parse);assert.ok(await page.locator('.article-content h2').count()>=3);}
  for(const api of ['account','pickup']){const r=await context.request.get(base+'/api/'+api+'.php?action=session');assert.equal(r.status(),200);assert.equal((await r.json()).accountReady,false);}
+ // Exercise the restored illustrations with ordinary motion preferences as well.
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ for(const width of [375,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.goto(base+'/index.html',{waitUntil:'networkidle'});
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.glass-widget').parentElement).opacity==='1');
+  const visual=await page.evaluate(()=>{
+   const input=document.getElementById('hero-phone').getBoundingClientRect();
+   const outer=document.querySelector('.glass-widget');const circles=[...document.querySelectorAll('.circle-outer')];
+   const cards=[...document.querySelectorAll('.step-card > div:last-child')].map(n=>n.getBoundingClientRect());
+   return {input:{x:input.x,right:input.right,width:input.width,height:input.height},border:parseFloat(getComputedStyle(outer).borderTopWidth),
+    drift:getComputedStyle(document.querySelector('.hero-bg .float-1')).animationName,
+    rings:circles.map(n=>getComputedStyle(n.querySelector('.circle-mid')).animationName),
+    cardHeights:cards.map(n=>n.height)};
+  });
+  assert.ok(visual.border>=1.5,'Hero outline must be visible');assert.ok(visual.input.x>=0&&visual.input.right<=width&&visual.input.width>100&&visual.input.height>=44);
+  assert.equal(visual.drift,'hero-drift');assert.ok(visual.rings.every(name=>name==='step-breathe'));
+  assert.ok(Math.max(...visual.cardHeights)-Math.min(...visual.cardHeights)<=1,'Step cards must align');
+  await page.screenshot({path:out+'/hero-motion-'+width+'.png'});
+  await page.locator('section:has(.step-card)').scrollIntoViewIfNeeded();
+  await page.screenshot({path:out+'/steps-motion-'+width+'.png'});
+ }
  assert.deepEqual(errors,[],errors.join('\n'));
  fs.writeFileSync(out+'/report.json',JSON.stringify({layouts:report.length,functional:'passed',errors,report},null,2));
  await browser.close();console.log('PASS: '+report.length+' page/viewport checks; booking fallback, phone validation, navigation, estimator, callback, 8 articles, session APIs.');

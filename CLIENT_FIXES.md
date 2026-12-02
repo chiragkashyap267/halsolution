@@ -24,7 +24,8 @@ Tailwind Play CDN and inline runtime configuration were removed. Run `npm ci` th
 
 ## Validation
 
-- 50 responsive page/viewport checks: 320, 375, 390, 768 and 1440 pixels, including overflow, broken images, empty headings and page metadata.
+- 108 responsive page/viewport checks across all 18 public pages: 320, 375, 390, 768, 1024 and 1440 pixels, including overflow, broken images, empty headings and page metadata.
+- Normal-motion checks at 375/1440px verify floating hero illustrations, the visible phone-field outline, animated step rings and equal-height step cards; reduced-motion preferences remain supported.
 - Browser flows: invalid/valid hero phone, menu focus/escape, WhatsApp booking payload (without sending), API-outage fallback, distinct estimator count and 60vh cap, callback modal, eight article destinations/filtering, JSON-LD parsing and session readiness.
 - Existing synthetic OTP/pickup and account integration suites pass, including authorization isolation, CSRF, rate limits, duplicate requests and private receipt escaping.
 - 32 admin integration assertions pass, including persistence, visibility, concurrent edits, CSRF/origin checks, image validation, login/password lifecycle and rate limits.
