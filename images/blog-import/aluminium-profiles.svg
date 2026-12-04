@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="Illustration of recyclable aluminium profiles and metal sheets">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf6f9"/><stop offset="1" stop-color="#dceaf0"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fdfefe"/><stop offset=".4" stop-color="#c1ced7"/><stop offset=".55" stop-color="#ecf2f6"/><stop offset="1" stop-color="#a3b4c1"/></linearGradient></defs>
+<path fill="url(#bg)" d="M0 0h1200v640H0z"/><circle cx="1030" cy="60" r="290" fill="#f7fbfc" opacity=".7"/><ellipse cx="612" cy="493" rx="350" ry="34" fill="#183a4b" opacity=".07"/>
+<g stroke="#94aab9" stroke-width="2" stroke-linejoin="round"><path d="m260 373 422-169 225 119-422 169z" fill="url(#metal)"/><path d="m260 373 225 119v21L260 393z" fill="#98acbb"/><path d="m485 492 422-169v22L485 513z" fill="#bacad5"/>
+<path d="m310 309 380-151 78 41-380 152z" fill="url(#metal)"/><path d="m310 309 78 42v67l-78-43z" fill="#b3c3ce"/><path d="m388 351 380-152v66L388 418z" fill="#8fa5b5"/><path d="m324 330 49 26v39l-49-26z" fill="#5d798c"/><path d="m324 330 49 26-10 9-39-21z" fill="#f4f7f9"/>
+<path d="m451 364 367-149 74 40-367 151z" fill="url(#metal)"/><path d="m451 364 74 42v57l-74-42z" fill="#b9c9d4"/><path d="m525 406 367-151v58L525 463z" fill="#8fa5b5"/><path d="m464 384 48 26v31l-48-26z" fill="#5d798c"/>
+<path d="m340 240 355-144 35 18-355 145z" fill="#f8fbfd"/><path d="m340 240 35 19v48l-35-19z" fill="#afc0cd"/><path d="m375 259 355-145v47L375 307z" fill="url(#metal)"/></g>
+</svg>
