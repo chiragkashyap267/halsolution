@@ -2,6 +2,9 @@
 declare(strict_types=1);
 require __DIR__ . '/common.php';
 require __DIR__ . '/content-store.php';
+require __DIR__ . '/blog-functions.php';
+require __DIR__ . '/pickup-functions.php';
+require __DIR__ . '/request-store.php';
 
 function adminSession(): void {
     ini_set('session.use_strict_mode', '1');
@@ -35,6 +38,7 @@ try {
     $action = $_GET['action'] ?? 'session';
     if ($method === 'GET' && $action === 'session') respond(['authenticated' => isset($_SESSION['admin_at']), 'csrfToken' => $_SESSION['admin_csrf'], 'email' => 'admin@gmail.com']);
     if ($method === 'GET' && $action === 'content') { requireAdmin(); respond(readSiteContent()); }
+    if ($method === 'GET' && $action === 'requests') {requireAdmin();respond(adminRequests());}
     if ($method !== 'POST') { header('Allow: GET, POST'); respond(['error' => 'Method not allowed.'], 405); }
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($origin && strcasecmp((string)parse_url($origin, PHP_URL_HOST), (string)parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST)) !== 0) respond(['error' => 'Invalid request origin.'], 403);
@@ -78,7 +82,25 @@ try {
         if (!move_uploaded_file($file['tmp_name'], dirname(__DIR__) . '/' . $url)) throw new RuntimeException('Could not save image.');
         respond(['url' => $url]);
     }
+    if ($action === 'request') {updateAdminRequest($data);respond(['ok'=>true]);}
     if (!isset($data['revision']) || !is_int($data['revision'])) respond(['error' => 'Reload content before saving.'], 422);
+    if ($action === 'blog') {
+        if(!is_array($data['blog']??null))respond(['error'=>'Invalid article.'],422);
+        $blog=validateBlog($data['blog']);
+        respond(mutateContent($data['revision'],function($content)use($blog){
+            if($blog['id']===''){
+                if(count($content['blogs'])>=300)respond(['error'=>'Article limit reached.'],422);
+                $slug=trim(preg_replace('/[^a-z0-9]+/','-',strtolower($blog['title'])),'-');
+                $blog['id']='blog-'.substr($slug?:'article',0,65).'-'.bin2hex(random_bytes(3));
+                $blog['url']='article.php?slug='.$blog['id'];$content['blogs'][]=$blog;
+            }else{
+                $found=false;
+                foreach($content['blogs'] as &$existing)if($existing['id']===$blog['id']){$blog['url']=$existing['url'];$existing=$blog;$found=true;break;}unset($existing);
+                if(!$found)respond(['error'=>'Article not found.'],404);
+            }
+            return $content;
+        }));
+    }
     if ($action === 'product') {
         $item = $data['product'] ?? null;
         if (!is_array($item)) respond(['error' => 'Invalid product.'], 422);
@@ -104,8 +126,9 @@ try {
     if ($action === 'settings') {
         $settings = $data['settings'] ?? [];
         if (!is_array($settings)) respond(['error' => 'Invalid settings.'], 422);
+        $settings=array_replace(readSiteContent()['settings'],$settings);
         $clean = [];
-        foreach (['companyName'=>150,'email'=>254,'phone'=>20,'address'=>500,'ownerName'=>100,'ownerRole'=>100,'supportHours'=>120,'heroTitle'=>120,'heroSubtitle'=>200,'footerTitle'=>200,'footerButton'=>50,'footerNote'=>250] as $key => $limit) $clean[$key] = textField($settings, $key, $limit, true);
+        foreach (['companyName'=>150,'email'=>254,'phone'=>20,'address'=>500,'ownerName'=>100,'ownerRole'=>100,'supportHours'=>120,'heroTitle'=>120,'heroSubtitle'=>200,'footerTitle'=>200,'footerButton'=>50,'footerNote'=>250,'footerDescription'=>350,'aboutTitle'=>180,'aboutText'=>3000,'aboutMission'=>1500] as $key => $limit) $clean[$key] = textField($settings, $key, $limit, true);
         if (!filter_var($clean['email'], FILTER_VALIDATE_EMAIL) || !preg_match('/^\+[1-9][0-9]{7,14}$/D', $clean['phone'])) respond(['error' => 'Check the email and phone number (include country code).'], 422);
         respond(mutateContent($data['revision'], function($content) use ($clean) { $content['settings'] = $clean; return $content; }));
     }

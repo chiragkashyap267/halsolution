@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en">
+<head>{{HEAD}}</head>
+<body class="page-blog-post has-floating-actions antialiased text-slate-800 pt-20 journal-article">
+<!-- FABs -->
+<div class="floating-actions fixed right-6 bottom-1/4 flex flex-col gap-4 z-50">
+<button aria-label="Share this page" class="w-12 h-12 bg-hal-500 text-white rounded-full flex items-center justify-center text-xl shadow-[0_0_15px_rgba(6,182,212,0.5)] hover:scale-110 transition duration-300" data-share="" type="button"><i class="fas fa-share-alt"></i></button>
+<a class="w-12 h-12 bg-[#25D366] text-white rounded-full flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(37,211,102,0.5)] hover:scale-110 transition duration-300" data-business-link="whatsapp" href="contact.html" target="_blank"><i class="fab fa-whatsapp"></i></a>
+<a class="w-12 h-12 bg-hal-500 text-white rounded-full flex items-center justify-center text-xl shadow-[0_0_15px_rgba(6,182,212,0.5)] hover:scale-110 transition duration-300" data-business-link="call" href="contact.html"><i class="fas fa-phone-alt"></i></a>
+</div>
+<!-- Header -->
+<header class="site-header fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md shadow-[0_2px_20px_rgba(0,0,0,0.05)] z-40 transition-all duration-300" id="navbar">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+<a aria-label="HAL Solution home" class="site-brand" href="index.html"><img alt="HAL Solution Private Limited" class="site-logo" decoding="async" height="238" src="images/logo.png" width="780"/></a>
+<button aria-controls="mobile-menu" aria-expanded="false" aria-label="Open navigation" class="md:hidden text-2xl text-slate-700 ml-auto mr-4 hover:text-hal-500 transition" data-menu-open="" type="button"><i class="fas fa-bars"></i></button>
+<a aria-label="Log in or create an account" class="account-mobile-icon" data-account-link="" href="login.html"><i aria-hidden="true" class="fas fa-user"></i></a>
+<nav class="hidden md:flex gap-8 items-center font-medium text-slate-700"><a class="site-nav-link" href="index.html">Home</a><a class="site-nav-link" href="about.html">About</a><a class="site-nav-link" href="rate-card.html">Electronics Rates</a><a aria-current="page" class="site-nav-link" href="blog.html">Blog</a><a class="site-nav-link" href="contact.html">Contact</a><a class="site-nav-link" href="booking.html">Book a pickup</a><a class="site-nav-link" data-account-link="" href="login.html"><span data-account-label="">Login</span></a></nav>
+</div>
+</header>
+<!-- Mobile Menu -->
+<div aria-hidden="true" class="fixed inset-0 bg-white/95 backdrop-blur-xl z-[200] transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col p-6 md:hidden" id="mobile-menu" inert="">
+<div class="flex justify-between items-center mb-8">
+<a aria-label="HAL Solution home" class="site-brand" href="index.html"><img alt="HAL Solution Private Limited" class="site-logo" decoding="async" height="238" src="images/logo.png" width="780"/></a>
+<button aria-label="Close navigation" class="text-3xl text-slate-500 hover:text-red-500 transition hover:rotate-90" data-menu-close="" type="button"><i class="fas fa-times"></i></button>
+</div>
+<nav class="flex flex-col gap-6 font-bold text-xl text-slate-700"><a class="site-nav-link" href="index.html">Home</a><a class="site-nav-link" href="about.html">About</a><a class="site-nav-link" href="rate-card.html">Electronics Rates</a><a aria-current="page" class="site-nav-link" href="blog.html">Blog</a><a class="site-nav-link" href="contact.html">Contact</a><a class="site-nav-link" href="booking.html">Book a pickup</a><a class="site-nav-link" data-account-link="" href="login.html"><span data-account-label="">Login</span></a></nav>
+</div>
+<!-- Article Header -->
+{{MAIN}}
+<!-- Footer -->
+<footer class="site-footer">
+<div class="footer-container">
+<div class="footer-cta">
+<div>
+<p class="footer-eyebrow">MAKE SPACE FOR WHAT'S NEXT</p>
+<h2 class="footer-cta-title">Give your old electronics a new beginning.</h2>
+<p>Tell us what you have. Our team will help you arrange collection.</p>
+</div>
+<a class="footer-primary" href="booking.html">Request a pickup <span aria-hidden="true">↗</span></a>
+</div>
+<div class="footer-grid">
+<div class="footer-company">
+<a aria-label="HAL Solution home" class="footer-brand" href="index.html"><img alt="HAL Solution Private Limited" class="site-logo" decoding="async" height="238" loading="lazy" src="images/logo.png" width="780"/></a>
+<p>Electronics and e-waste collection for homes and businesses in Greater Noida and Delhi NCR.</p>
+<a class="footer-whatsapp" data-business-link="whatsapp" href="https://wa.me/918851644415" rel="noopener noreferrer" target="_blank">Talk to us on WhatsApp <span aria-hidden="true">↗</span></a>
+</div>
+<nav aria-label="Footer company links" class="footer-links">
+<h2 class="footer-heading">Explore</h2>
+<a href="about.html">About us</a>
+<a href="rate-card.html">Electronics rates</a>
+<a href="blog.html">Recycling guides</a>
+<a href="contact.html">Contact us</a>
+</nav>
+<nav aria-label="Footer collection links" class="footer-links">
+<h2 class="footer-heading">Our services</h2>
+<a href="rate-card.html#ewaste">IT &amp; electronic equipment</a>
+<a href="rate-card.html#appliances">Electrical appliances</a>
+<a href="booking.html">Home pickup</a>
+<a href="contact.html">Business collections</a>
+</nav>
+<div class="footer-contact">
+<h2 class="footer-heading">Get in touch</h2>
+<a class="footer-phone" data-business-link="call" href="tel:+918851644415"><span data-business-number="">+91 8851 644 415</span></a>
+<a href="mailto:info@halsolution.com">info@halsolution.com</a>
+<address data-setting="address">K-58, Site V, UPSIDC, Greater Noida, Uttar Pradesh 201308</address>
+<p class="footer-hours" data-setting="supportHours">8:30 AM – 7:30 PM, all days</p>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2026 HAL Solution Private Limited. All rights reserved.</p>
+<div><a href="terms.html">Terms &amp; Conditions</a><span class="footer-region">Greater Noida · Delhi NCR</span></div>
+</div>
+</div>
+</footer>
+<!-- AOS JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+        window.AOS?.init({ duration: 600, once: true });
+    </script>
+<p aria-live="polite" class="sr-only" id="site-status" role="status"></p>
+</body>
+</html>

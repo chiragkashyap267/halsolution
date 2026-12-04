@@ -13,7 +13,8 @@ import zipfile
 
 def archive_files(path):
     with zipfile.ZipFile(path) as archive:
-        for name in sorted(archive.namelist(), key=lambda n: (n.endswith('.html'), n)):
+        # Activate new routes only after PHP dependencies, seeds and templates exist.
+        for name in sorted(archive.namelist(), key=lambda n: (2 if n == '.htaccess' else 1 if n.endswith('.html') else 0, n)):
             relative = PurePosixPath(name)
             if relative.is_absolute() or '..' in relative.parts:
                 raise ValueError('Unsafe archive path')

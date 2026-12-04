@@ -1,2 +1,6 @@
 DirectoryIndex index.html index.php
 Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(blog-(?!post)[a-z0-9-]+)\.html$ article.php?slug=$1 [L,QSA]
+</IfModule>

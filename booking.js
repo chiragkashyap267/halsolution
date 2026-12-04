@@ -7,7 +7,7 @@
     const authPanel = document.getElementById('pickup-auth');
     const verifiedPanel = document.getElementById('pickup-verified');
     let csrf = '', verifiedPhone = null, pin = null, requestKey = '', cooldownUntil = 0;
-    let submission = null, guestMode = false;
+    let submission = null, guestMode = false, guestSubmission = null, guestSaving = false;
     const defaultCategories = {ewaste:{name:'IT & electronic equipment',unit:'pieces'},appliances:{name:'Electrical appliances',unit:'pieces'}};
     function enableGuestBooking() {
         guestMode = true;
@@ -22,9 +22,10 @@
         document.getElementById('guest-phone-row').hidden = false;
         document.getElementById('guest-phone').required = true;
         document.getElementById('place-order').disabled = false;
-        document.getElementById('place-order').textContent = 'Prepare WhatsApp request';
+        document.getElementById('place-order').textContent = 'Submit pickup request';
         document.getElementById('otp-setup-note').hidden = true;
-        message('No sign-in needed. Complete this form, then tap Send in WhatsApp to request collection. Your pickup is confirmed only after our team replies.');
+        requestKey = newKey();
+        message('No sign-in needed. Submit your details to HAL Solution. Our team will contact you to confirm the pickup and quote.');
     }
     function setupCatalog(categories) {
         if (!bookingForm) return;
@@ -138,8 +139,8 @@
         event.preventDefault();
         const button = event.submitter;
         if (!submission) {
-            const data = Object.fromEntries(new FormData(bookingForm));
-            const items = [...bookingForm.querySelectorAll('[data-category]:checked')].map(input => {
+            const data = guestMode && guestSubmission ? guestSubmission : Object.fromEntries(new FormData(bookingForm));
+            const items = guestMode && guestSubmission ? guestSubmission.items : [...bookingForm.querySelectorAll('[data-category]:checked')].map(input => {
                 const value = document.getElementById(`qty-${input.value}`).value;
                 return {category: input.value, quantity: value === '' ? null : Number(value)};
             });
@@ -147,19 +148,33 @@
             if (items.some(item => item.quantity !== null && (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100000))) return message('Enter a whole number of devices between 1 and 100000.', 'error');
             if (!pin && (!data.address.trim() || !data.city.trim() || !data.pincode.trim())) return message('Enter your address, city and pincode, or detect your location.', 'error');
             if (guestMode) {
+                if (guestSaving) return;
                 if (!/^[6-9]\d{9}$/.test(data.guest_phone)) return message('Enter a valid 10-digit Indian mobile number.', 'error');
+                guestSubmission ||= {...data,items,...(pin||{}),phone:data.guest_phone,request_key:requestKey};
+                guestSaving=true;fields.disabled=true;button.disabled=true;button.textContent='Submitting…';
                 try {
-                    const config = await window.HALBusiness;
+                    const result = await api('guest',guestSubmission);
+                    const config = await window.HALBusiness.catch(()=>({whatsapp:text=>'https://wa.me/918851644415?text='+encodeURIComponent(text)}));
                     const text = ['Electronics pickup request', 'Name: '+data.name, 'Phone: +91'+data.guest_phone,
+                        'Reference: '+result.request.reference,
                         'Items: '+items.map(item => defaultCategories[item.category].name+(item.quantity ? ' ('+item.quantity+' pieces)' : '')).join(', '),
                         'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),
                         ...(pin ? ['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude] : []),
                         'Preferred date: '+(data.date||'Next available'), 'Preferred time: '+data.slot, 'Notes: '+(data.notes||'None'),
                         'Please confirm availability and the quote.'].join('\n');
                     const link = document.getElementById('guest-send'); link.href = config.whatsapp(text); link.hidden = false;
-                    message('Request prepared. Tap “Open WhatsApp & send request”, then tap Send in WhatsApp. Nothing has been submitted or confirmed yet.', 'success');
+                    link.textContent='Also message us on WhatsApp';
+                    message('Request received: '+result.request.reference+'. Our team can now see your details and will contact you to confirm availability and the quote. Sending a WhatsApp message is optional.', 'success');
+                    button.textContent='Request received';
                     link.focus();
-                } catch { message('Unable to prepare WhatsApp. Please call +91 8851644415.', 'error'); }
+                } catch(error) {
+                    button.disabled=false;button.textContent='Retry pickup request';
+                    if([403,409,422,429].includes(error.status)){fields.disabled=false;guestSubmission=null;requestKey=newKey();}
+                    message(error.message+' We could not confirm that your request was saved. Retry the same request or contact our team.','error');
+                    const config=await window.HALBusiness.catch(()=>({whatsapp:text=>'https://wa.me/918851644415?text='+encodeURIComponent(text)}));
+                    const alternative=['Pickup request','Name: '+data.name,'Phone: +91'+data.guest_phone,'Items: '+items.map(i=>defaultCategories[i.category].name+(i.quantity?' ('+i.quantity+' pieces)':'')).join(', '),'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),...(pin?['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude]:[]),'Preferred date: '+(data.date||'Next available'),'Preferred time: '+data.slot,'Notes: '+(data.notes||'None'),'Please check for an existing request from this number before scheduling.'].join('\n');
+                    const fallback=document.getElementById('guest-send');fallback.href=config.whatsapp(alternative);fallback.textContent='Send request via WhatsApp instead';fallback.hidden=false;
+                } finally {guestSaving=false;}
                 return;
             }
             submission = {...data, items, ...(pin || {}), request_key: requestKey};

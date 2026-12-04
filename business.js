@@ -14,6 +14,11 @@
         document.querySelectorAll('a[href^="mailto:"]').forEach(link=>{link.href='mailto:'+config.email;link.textContent=config.email;});
         document.querySelectorAll('[data-business-map]').forEach(link=>{link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(config.address);});
         document.querySelectorAll('[data-business-map-embed]').forEach(frame=>{const url=new URL('https://www.google.com/maps');url.searchParams.set('q',config.address);url.searchParams.set('output','embed');if(frame.getAttribute('src')!==url.href)frame.src=url.href;});
+        const set=(selector,key)=>document.querySelectorAll(selector).forEach(n=>{if(typeof config[key]==='string')n.textContent=config[key];});
+        set('.footer-cta-title','footerTitle');set('.footer-primary','footerButton');set('.footer-company > p','footerDescription');set('.footer-bottom > p','footerNote');
+        set('.about-story h2','aboutTitle');set('.about-principles .editorial-card:first-child > p:not(.section-kicker)','aboutMission');
+        const story=document.querySelector('.about-story');
+        if(story&&typeof config.aboutText==='string'){story.querySelectorAll(':scope > p:not(.section-kicker)').forEach(n=>n.remove());config.aboutText.split(/\n\s*\n/).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.textContent=t;story.append(p);});}
         return {...config,phone,display,whatsapp};
     });
     window.HALBusiness.catch(()=>{});

@@ -210,8 +210,12 @@
     "supportHours": "8:30 AM – 7:30 PM, all days",
     "heroTitle": "Sell Electronics & E-Waste Online",
     "heroSubtitle": "Choose your electronics · Request collection · Confirm your quote",
-    "footerTitle": "Let's build the future of circular tech logistics.",
-    "footerButton": "Book a pickup",
-    "footerNote": "© 2026 Hal Solution Private Limited. All rights reserved."
+    "footerTitle": "Give your old electronics a new beginning.",
+    "footerButton": "Request a pickup",
+    "footerNote": "© 2026 Hal Solution Private Limited. All rights reserved.",
+    "footerDescription": "Electronics and e-waste collection for homes and businesses in Greater Noida and Delhi NCR.",
+    "aboutTitle": "A practical approach to electronics recycling.",
+    "aboutText": "HAL Solution Private Limited is an electronics recycling company based in Site V, Greater Noida, Uttar Pradesh. We help households, businesses and organizations manage end-of-life electronics through collection, recycling and refurbishment.\n\nWe arrange collection for IT equipment, electronic devices and electrical appliances. Ask our team about acceptance, downstream handling and documentation before collection.",
+    "aboutMission": "To simplify waste disposal through innovation, ensuring fair returns and a greener planet  for future generations."
   }
 }

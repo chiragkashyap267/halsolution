@@ -6,9 +6,9 @@ root = Path(__file__).resolve().parents[1]
 archive = root / 'godaddy-client-fixes.zip'
 files = [p for p in root.iterdir() if p.is_file() and (
     p.suffix in {'.html', '.css', '.js'} or p.name in {
-        '.htaccess', 'business-config.json', 'content-defaults.json', 'robots.txt', 'sitemap.xml', 'logo.png'
+        '.htaccess', 'business-config.json', 'content-defaults.json', 'blog-defaults.json', 'article.php', 'robots.txt', 'sitemap.xml', 'logo.png'
     })]
-for folder in ('api', 'admin', 'images'):
+for folder in ('api', 'admin', 'images', 'templates'):
     for p in (root / folder).rglob('*'):
         if not p.is_file(): continue
         relative = p.relative_to(root).as_posix()

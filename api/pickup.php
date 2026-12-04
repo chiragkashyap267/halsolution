@@ -2,11 +2,13 @@
 declare(strict_types=1);
 require __DIR__ . '/common.php';
 require __DIR__ . '/pickup-functions.php';
+require __DIR__ . '/content-store.php';
+require __DIR__ . '/request-store.php';
 
 try {
     startAccountSession();
     $action = $_GET['action'] ?? 'session';
-    if (!is_string($action) || !in_array($action, ['session', 'send-otp', 'verify-otp', 'create', 'orders'], true)) respond(['error' => 'Not found.'], 404);
+    if (!is_string($action) || !in_array($action, ['session', 'send-otp', 'verify-otp', 'create', 'guest', 'orders'], true)) respond(['error' => 'Not found.'], 404);
     $get = in_array($action, ['session', 'orders'], true);
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== ($get ? 'GET' : 'POST')) {
         header('Allow: ' . ($get ? 'GET' : 'POST')); respond(['error' => 'Method not allowed.'], 405);
@@ -21,6 +23,7 @@ try {
         $data = json_decode($raw, true);
         if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) respond(['error' => 'Invalid request.'], 400);
     }
+    if ($action === 'guest') {respond(['request'=>saveGuestRequest($data)],201);}
     if ($action === 'session' && !accountConfigured()) {
         respond(['user' => null, 'verifiedPhone' => null, 'csrfToken' => $_SESSION['csrf'],
             'categories' => pickupCategories(), 'otpReady' => false, 'accountReady' => false]);

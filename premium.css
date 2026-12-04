@@ -122,6 +122,7 @@ body .float-1, body .float-2, body .float-3 { opacity:.5; }
 .page-index .hero-bg .glass-widget > div > div { height:56px; padding:0 4px; background:#fff; }
 .page-index .hero-bg .glass-widget span { color:#49677c; font-size:16px; }
 .page-index .hero-bg #hero-phone { width:0; flex:1 1 0; min-width:0; height:48px; padding:0 14px; font-size:16px; color:#243247; background:transparent; border:0; }
+.page-index .hero-bg #hero-phone:focus, .page-index .hero-bg #hero-phone:focus-visible { outline:0 !important; border:0 !important; box-shadow:none !important; background:transparent; border-radius:0 !important; }
 .page-index .hero-bg #hero-phone::placeholder { color:#71869a; opacity:1; }
 .page-index .hero-bg [data-hero-go] { min-width:80px; height:44px; padding:0 22px; margin:0; background:linear-gradient(110deg,#0a66c2,#089db5); color:white; font-size:14px; animation:none; }
 .page-index #hero-phone-error:empty { display:none; }

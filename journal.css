@@ -2,6 +2,9 @@
 .page-blog #articles-grid { align-items:stretch; gap:24px; }
 .page-blog .blog-filter-bar { top:72px; }
 .page-blog .article-card { display:flex; flex-direction:column; min-width:0; border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; box-shadow:0 2px 6px rgb(15 23 42 / 3%); }
+.page-blog .article-card { position:relative; }
+.page-blog .article-card h3 a::after { content:""; position:absolute; inset:0; z-index:1; }
+.page-blog .article-card:focus-within { outline:2px solid #087c99; outline-offset:3px; }
 .page-blog .article-card:hover { transform:none; border-color:#b7d5e6; box-shadow:0 5px 16px rgb(15 65 90 / 6%); }
 .page-blog .article-card > div:first-child:not(.journal-card-copy), .journal-card-image { display:block; overflow:hidden; flex-shrink:0; }
 .page-blog .article-card img { width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; }

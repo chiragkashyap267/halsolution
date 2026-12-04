@@ -8,7 +8,10 @@ function contentDirectory(): string {
     return $path;
 }
 function contentDefaults(): array {
-    return json_decode(file_get_contents(dirname(__DIR__) . '/content-defaults.json'), true, 32, JSON_THROW_ON_ERROR);
+    $defaults = json_decode(file_get_contents(dirname(__DIR__) . '/content-defaults.json'), true, 32, JSON_THROW_ON_ERROR);
+    $defaults['blogs'] = json_decode(file_get_contents(dirname(__DIR__) . '/blog-defaults.json'), true, 32, JSON_THROW_ON_ERROR);
+    $defaults['imageEditingReady'] = true;
+    return $defaults;
 }
 function readSiteContent(): array {
     $path = contentDirectory() . '/content.json';
@@ -17,12 +20,18 @@ function readSiteContent(): array {
     // Apply the electronics-only scope to previously published catalogs as well.
     $content['products'] = array_values(array_filter($content['products'], fn($p) => in_array($p['category'], ['ewaste', 'appliances'], true)));
     if (($content['settings']['heroTitle'] ?? '') === 'Sell Recyclables Online!') $content['settings']['heroTitle'] = 'Sell Electronics & E-Waste Online';
-    foreach ($content['products'] as &$product) {
-        if (str_contains($product['name'], 'UPS')) $product['img'] = 'images/products/ups.svg';
-        if (str_contains($product['name'], 'Window / Split AC')) $product['img'] = 'images/products/air-conditioner.svg';
+    $defaults = contentDefaults();
+    $content['settings'] = array_replace($defaults['settings'], $content['settings']);
+    $content['blogs'] ??= $defaults['blogs'];
+    // Preserve the previous catalogue's corrected illustrations once, then allow
+    // every explicitly saved admin image to persist without read-time overrides.
+    if (!($content['imageEditingReady'] ?? false)) {
+        foreach ($content['products'] as &$product) {
+            if (str_contains($product['name'], 'UPS')) $product['img']='images/products/ups.svg';
+            if (str_contains($product['name'], 'Window / Split AC')) $product['img']='images/products/air-conditioner.svg';
+        } unset($product);
+        $content['imageEditingReady']=true;
     }
-    unset($product);
-    $content['settings']['companyName'] = 'HAL Solution Private Limited';
     return $content;
 }
 function privateWrite(string $file, array $data): void {
