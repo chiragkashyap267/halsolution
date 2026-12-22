@@ -18,8 +18,8 @@ try {
         $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
         if (!hash_equals($_SESSION['csrf'], $token)) respond(['error' => 'Your session changed. Refresh the page and try again.'], 403);
         if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') respond(['error' => 'JSON request required.'], 415);
-        $raw = file_get_contents('php://input', false, null, 0, 16385);
-        if ($raw === false || strlen($raw) > 16384) respond(['error' => 'Request is too large.'], 413);
+        $raw = file_get_contents('php://input', false, null, 0, 65537);
+        if ($raw === false || strlen($raw) > 65536) respond(['error' => 'Request is too large.'], 413);
         $data = json_decode($raw, true);
         if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) respond(['error' => 'Invalid request.'], 400);
     }

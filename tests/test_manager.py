@@ -21,10 +21,15 @@ try:
  session=call(admin,'/api/admin.php?action=session');token=session['csrfToken']
  login=call(admin,'/api/admin.php?action=login',{'password':os.environ['HAL_TEST_ADMIN_PASSWORD']},token=token);token=login['csrfToken']
  content=call(admin,'/api/admin.php?action=content');assert len(content['blogs'])==16
+ assert len(content['categories'])==9 and len(content['products'])==87
  legacy=copy.deepcopy(content);legacy.pop('imageEditingReady',None)
- next(p for p in legacy['products'] if 'UPS' in p['name'])['img']='images/logo.png'
+ legacy.pop('catalogVersion');legacy.pop('categories')
+ legacy['products']=[{'name':'Old AC','category':'appliances','id':'scrap-15','active':True}]
+ legacy['settings']['heroTitle']='Stored admin title'
+
  (store/'content.json').write_text(json.dumps(legacy),encoding='utf-8')
  content=call(admin,'/api/admin.php?action=content');assert next(p for p in content['products'] if 'UPS' in p['name'])['img']=='images/products/ups.svg'
+ assert len(content['products'])==87 and content['settings']['heroTitle']=='Stored admin title'
  product=copy.deepcopy(next(p for p in content['products'] if 'UPS' in p['name']))
  product['img']='images/logo.png';product['price']=123.45
  content=call(admin,'/api/admin.php?action=product',{'revision':content['revision'],'product':product},token=token)
@@ -46,14 +51,25 @@ try:
  content=call(admin,'/api/admin.php?action=settings',{'revision':content['revision'],'settings':settings},token=token)
  assert call(guest,'/api/content.php')['settings']['companyName']=='Local manager test'
  session=call(guest,'/api/pickup.php?action=session');gcsrf=session['csrfToken']
- pickup={'name':'Disposable QA customer','phone':'9876543210','address':'Test address','city':'Greater Noida','pincode':'201308','items':[{'category':'ewaste','quantity':2}],'date':'','slot':'flexible','notes':'Do not contact: local test only','request_key':'a'*32}
+ pickup={'name':'Disposable QA customer','phone':'9876543210','address':'Test address','city':'Greater Noida','pincode':'201308','items':[{'category':'laptops','productId':'hal-laptop-complete-dead','quantity':2}],'date':'','slot':'flexible','notes':'Do not contact: local test only','request_key':'a'*32}
  call(guest,'/api/pickup.php?action=guest',pickup,status=403)
+ assert len(session['categories'])==9
+ hidden={**product,'active':False}
+ content=call(admin,'/api/admin.php?action=product',{'revision':content['revision'],'product':hidden},token=token)
+ call(admin,'/api/admin.php?action=product',{'revision':content['revision'],'product':{**product,'category':'unknown'}},status=422,token=token)
+ call(guest,'/api/pickup.php?action=guest',{**pickup,'items':[{'productId':hidden['id'],'category':hidden['category']}]},status=422,token=gcsrf)
+ first={'category':'laptops','productId':'hal-laptop-complete-dead','quantity':2,'price':1}
+ second={'category':'laptops','productId':'hal-laptop-battery-loose','quantity':0.3}
+ for bad in [[first,first],[{**first,'category':'parts'}],[{**first,'quantity':-1}],[{**first,'productId':'missing'}]]:
+  call(guest,'/api/pickup.php?action=guest',{**pickup,'items':bad},status=422,token=gcsrf)
+ pickup['items']=[first,second,{'category':'fans','productId':'hal-ceiling-fan','quantity':None}]
  result=call(guest,'/api/pickup.php?action=guest',pickup,status=201,token=gcsrf)
  duplicate=call(guest,'/api/pickup.php?action=guest',pickup,status=201,token=gcsrf);assert duplicate==result
  call(guest,'/api/pickup.php?action=guest',{**pickup,'name':'Changed request'},status=409,token=gcsrf)
  call(guest,'/api/pickup.php?action=guest',{**pickup,'phone':'bad'},status=422,token=gcsrf)
  requests=call(admin,'/api/admin.php?action=requests');assert requests['total']==1
  order=requests['requests'][0];assert order['phone']=='+919876543210' and order['items'][0]['quantity']==2 and order['phoneVerified'] is False
+ assert [i['price'] for i in order['items']]==[210,120,45] and order['items'][1]['quantity']==0.3
  assert not {'key','fingerprint','ipHash'} & order.keys()
  update={'reference':order['reference'],'version':order['version'],'status':'confirmed','adminNotes':'Called customer'}
  call(admin,'/api/admin.php?action=request',update,token=token)

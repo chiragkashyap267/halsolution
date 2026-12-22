@@ -82,7 +82,7 @@ class Pickups(unittest.TestCase):
     def test_complete_flow(self):
         a, user = self.verify('9000000101')
         b, _ = self.verify('9000000102')
-        payload = {'name': 'Test Customer', 'items': [{'category': 'ewaste', 'quantity': 2}],
+        payload = {'name': 'Test Customer', 'items': [{'category': 'laptops', 'productId': 'hal-laptop-complete-dead', 'quantity': 1.9}],
             'address': 'Synthetic test address', 'city': 'Noida', 'pincode': '201308', 'date': '',
             'slot': 'flexible', 'notes': '<script>test</script>', 'request_key': uuid.uuid4().hex}
         self.assertEqual(Client().call('orders')[0], 401)
@@ -115,6 +115,9 @@ class Pickups(unittest.TestCase):
             receipt = response.read().decode()
             self.assertIn('attachment;', response.headers['Content-Disposition'])
             self.assertIn('Pickup order receipt', receipt)
+            self.assertIn('Laptop (complete, dead)', receipt)
+            self.assertIn('1.9 kg', receipt)
+            self.assertIn('₹210/kg', receipt)
             self.assertIn('&lt;script&gt;test&lt;/script&gt;', receipt)
             self.assertNotIn('<script>test</script>', receipt)
             self.assertIn(json.loads((ROOT / 'business-config.json').read_text())['phone'], receipt)
@@ -154,7 +157,7 @@ if __name__ == '__main__':
         (app / 'api' / path.name).write_text(text, encoding='utf-8')
     (app / 'images').mkdir(exist_ok=True)
     shutil.copy2(ROOT / 'images/logo.png', app / 'images/logo.png')
-    for pattern in ('*.html', '*.css', '*.js', 'business-config.json', 'content-defaults.json'):
+    for pattern in ('*.html', '*.css', '*.js', 'business-config.json', 'content-defaults.json', 'blog-defaults.json'):
         for path in ROOT.glob(pattern):
             shutil.copy2(path, app / path.name)
     (RUN / 'hal-account-config.php').write_text("<?php return ['host'=>'127.0.0.1','port'=>3307,'database'=>'" + DB_NAME + "','username'=>'root','password'=>'','otp_authkey'=>'fake','otp_template_id'=>'fake','otp_daily_limit'=>100];", encoding='utf-8')
@@ -184,7 +187,7 @@ if (str_starts_with($_SERVER['REQUEST_URI'], '/otp?')) {
         wait_port(8088); wait_port(8087)
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Pickups))
         if result.wasSuccessful():
-            subprocess.check_call(['python', str(ROOT / 'tests/test_accounts.py')])
+            subprocess.check_call([sys.executable, str(ROOT / 'tests/test_accounts.py')])
             if '--preview' in sys.argv:
                 print('Synthetic-provider preview: http://127.0.0.1:8087/booking.html', flush=True)
                 input('Press Enter to stop preview and clean up.\n')

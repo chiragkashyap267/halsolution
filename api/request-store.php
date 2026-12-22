@@ -15,7 +15,10 @@ function requestStore(callable $callback, bool $write = false): mixed {
 function saveGuestRequest(array $data): array {
     $pickup = validatePickup($data);
     $phone = normalizePhone(textField($data,'phone',30,true));
-    $fingerprint = hash('sha256',json_encode([$pickup,$phone]));
+    // Admin edits to display names and prices must not change a customer's retry.
+    $submitted = $pickup;
+    $submitted['items'] = array_map(fn($item) => [$item['productId'], $item['category'], $item['quantity']], $pickup['items']);
+    $fingerprint = hash('sha256',json_encode([$submitted,$phone]));
     $key = hash('sha256',session_id().':'.$pickup['request_key']);
     return requestStore(function(&$requests) use ($pickup,$phone,$fingerprint,$key){
         foreach ($requests as $existing) if ($existing['key']===$key) {

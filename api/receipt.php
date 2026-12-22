@@ -31,7 +31,11 @@ try {
 <?php if ($order['latitude'] !== null): ?><br>Location pin: <?= $escape($order['latitude']) ?>, <?= $escape($order['longitude']) ?><?php endif; ?></p>
 <p>Preferred date: <?= $escape($order['pickup_date'] ?? 'Next available day') ?><br>Preferred time: <?= $escape($order['time_slot']) ?><br>Request status: <?= $escape($order['status']) ?></p>
 <table><thead><tr><th>Scrap item</th><th>Approximate quantity</th></tr></thead><tbody>
-<?php foreach ($items as $item): ?><tr><td><?= $escape($item['name']) ?></td><td><?= $escape($item['quantity'] === null ? 'To be weighed at pickup' : $item['quantity'] . ' ' . $item['unit']) ?></td></tr><?php endforeach; ?>
+<?php foreach ($items as $item): ?><tr><td>
+<?php if (isset($item['categoryName'])): ?><small><?= $escape($item['categoryName']) ?></small><br><?php endif; ?>
+<?= $escape($item['name']) ?>
+<?php if (isset($item['price'])): ?> · ₹<?= $escape($item['price'].'/'.$item['unit']) ?><?php endif; ?>
+</td><td><?= $escape($item['quantity'] === null ? 'To be weighed at pickup' : $item['quantity'] . ' ' . $item['unit']) ?></td></tr><?php endforeach; ?>
 </tbody></table>
 <?php if ($order['notes'] !== ''): ?><h2>Notes</h2><p><?= nl2br($escape($order['notes'])) ?></p><?php endif; ?>
 <p class="notice">This acknowledges your pickup request. Final weight, rates and payment will be confirmed after inspection and weighing. This receipt is not a tax invoice or proof of payment. Collection time is subject to availability.</p>

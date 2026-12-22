@@ -41,3 +41,21 @@
 .pickup-page :focus-visible { outline: 3px solid #0891b2; outline-offset: 3px; }
 @media(max-width: 800px) { .pickup-layout { grid-template-columns: 1fr; gap: 1rem; margin: 1rem auto; max-width: 650px; } .pickup-intro { position: static; padding: 0; } .pickup-intro ol, .pickup-help { display: none; } }
 @media(max-width: 450px) { .pickup-grid { grid-template-columns: 1fr; } .scrap-option { grid-template-columns: 1fr 120px; gap: .5rem; } .pickup-layout { padding: 0 .75rem; } }
+
+#scrap-categories { min-width:0; }
+#scrap-categories select { width:100%; text-overflow:ellipsis; margin-bottom:12px; }
+#add-pickup-product { min-height:44px; padding:8px 18px; background:#075b9f; color:white; font-weight:600; border-radius:10px; }
+#add-pickup-product:disabled { background:#e5eef5; color:#52677a; cursor:default; }
+.pickup-product-row { display:grid; grid-template-columns:minmax(0,1fr) 105px auto; gap:12px; align-items:center; border:1px solid #dbe6ee; border-radius:14px; padding:14px; margin-top:10px; }
+.pickup-product-row > div { display:grid; gap:3px; overflow-wrap:anywhere; line-height:1.45; }
+.pickup-product-row small { color:#50667e; }
+.pickup-product-row span, #pickup-estimate { color:#075b9f; font-weight:600; }
+.pickup-product-row button { color:#a32d32; font-size:13px; min-height:44px; }
+.account-form .pickup-product-row label { margin:0; font-size:13px; }
+.pickup-product-row input.account-input { margin-top:4px; min-height:44px; padding:8px; font-size:15px; }
+#pickup-estimate:not(:empty) { padding:12px 0 0; }
+@media(max-width:1050px) {
+  .pickup-product-row { grid-template-columns: minmax(0,1fr) auto; }
+  .pickup-product-row > div { grid-column:1/-1; }
+  .pickup-product-row button { align-self:end; }
+}

@@ -8,7 +8,17 @@
     const verifiedPanel = document.getElementById('pickup-verified');
     let csrf = '', verifiedPhone = null, pin = null, requestKey = '', cooldownUntil = 0;
     let submission = null, guestMode = false, guestSubmission = null, guestSaving = false;
-    const defaultCategories = {ewaste:{name:'IT & electronic equipment',unit:'pieces'},appliances:{name:'Electrical appliances',unit:'pieces'}};
+    const selected = new Map();
+    const pickupItems = () => Array.from(selected.values(), ({product, input}) => ({
+        category: product.category, productId: product.id,
+        quantity: input.value === '' ? null : input.valueAsNumber
+    }));
+    function itemSummary(items) {
+        return items.map(({productId, quantity}) => {
+            const {product, categoryName} = selected.get(productId);
+            return categoryName+' / '+product.name+(quantity === null ? '' : ' ('+quantity+' '+product.unit+')');
+        }).join(', ');
+    }
     function enableGuestBooking() {
         guestMode = true;
         authPanel.hidden = true;
@@ -27,20 +37,85 @@
         requestKey = newKey();
         message('No sign-in needed. Submit your details to HAL Solution. Our team will contact you to confirm the pickup and quote.');
     }
-    function setupCatalog(categories) {
-        if (!bookingForm) return;
-        const catalog = document.getElementById('scrap-categories'); catalog.replaceChildren();
-        for (const [id, item] of Object.entries(categories)) {
-            if (!['ewaste','appliances'].includes(id)) continue;
-            const row = document.createElement('div'); row.className = 'scrap-option';
-            const label = document.createElement('label'), checkbox = document.createElement('input');
-            checkbox.type = 'checkbox'; checkbox.value = id; checkbox.dataset.category = id;
-            label.append(checkbox, document.createTextNode(item.name));
-            const qtyLabel = document.createElement('label'); qtyLabel.className = 'quantity-label'; qtyLabel.textContent = 'Approx. pieces (optional)';
-            const qty = document.createElement('input'); qty.id = 'qty-'+id; qty.type = 'number'; qty.min = '1'; qty.max = '100000'; qty.step = '1'; qty.className = 'account-input'; qty.disabled = true; qty.setAttribute('aria-label',item.name+': approximate pieces');
-            checkbox.addEventListener('change',()=>{qty.disabled=!checkbox.checked;});
-            qtyLabel.append(qty); row.append(label,qtyLabel); catalog.append(row);
+    function setupCatalog(catalog) {
+        const {categories, byId, fillCategories, fillProducts, validQty, money, rate, cart} = catalog;
+        const category = document.getElementById('pickup-category'), product = document.getElementById('pickup-product');
+        const add = document.getElementById('add-pickup-product'), list = document.getElementById('pickup-items');
+        const hint = document.getElementById('product-status'), estimate = document.getElementById('pickup-estimate');
+        fillCategories(category, 'Choose a category');
+        category.disabled = false;
+        function refreshProducts() {
+            fillProducts(product, category.value, 'Choose a product');
+            for (const option of product.options) option.disabled = selected.has(option.value);
+            add.disabled = true;
         }
+        function refreshTotal() {
+            let total = 0, weighed = 0;
+            for (const {product, input} of selected.values()) {
+                if (!validQty(product, input.valueAsNumber)) continue;
+                total += input.valueAsNumber * product.price;
+                weighed++;
+            }
+            hint.textContent = selected.size ? selected.size+(selected.size === 1 ? ' product added' : ' products added') : 'Add at least one product.';
+            estimate.textContent = weighed ? 'Estimated value: '+money(total)+(weighed < selected.size ? ' for items with a quantity' : '') : '';
+        }
+        function addItem(item, qty = null) {
+            if (selected.has(item.id)) return;
+            const row = document.createElement('div');
+            row.className = 'pickup-product-row';
+            const info = document.createElement('div'), meta = document.createElement('small');
+            const title = document.createElement('strong'), price = document.createElement('span');
+            meta.textContent = categories[item.category];
+            title.textContent = item.name;
+            price.textContent = rate(item);
+            info.append(meta, title, price);
+            const label = document.createElement('label'), input = document.createElement('input');
+            label.textContent = item.unit === 'kg' ? 'Approx. kg' : 'Quantity';
+            input.type = 'number';
+            input.min = input.step = item.unit === 'kg' ? '0.001' : '1';
+            input.max = '100000';
+            input.placeholder = 'Optional';
+            input.className = 'account-input';
+            input.id = 'qty-'+item.id;
+            input.setAttribute('aria-label', item.name+' '+label.textContent);
+            if (qty !== null) input.value = qty;
+            input.oninput = refreshTotal;
+            label.append(input);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+            remove.setAttribute('aria-label','Remove '+item.name);
+            remove.onclick = () => {
+                selected.delete(item.id);
+                row.remove();
+                refreshProducts();
+                refreshTotal();
+                category.focus();
+                bookingForm.dispatchEvent(new Event('input'));
+            };
+            selected.set(item.id, {product:item, input, categoryName:categories[item.category]});
+            row.append(info, label, remove);
+            list.append(row);
+        }
+        category.onchange = () => { refreshProducts(); refreshTotal(); };
+        product.onchange = () => {
+            add.disabled = !product.value;
+            refreshTotal();
+            if (product.value) hint.textContent = product.selectedOptions[0].textContent;
+        };
+        add.onclick = () => {
+            addItem(byId.get(product.value));
+            refreshProducts();
+            refreshTotal();
+            product.focus();
+            bookingForm.dispatchEvent(new Event('input'));
+        };
+        for (const [id, qty] of cart) addItem(byId.get(id), qty);
+        refreshProducts();
+        refreshTotal();
+    }
+    function clearSavedEstimate() {
+        try { localStorage.removeItem('hal_estimate_v2'); } catch { /* Optional storage */ }
     }
     const message = (text = '', kind = '') => { status.textContent = text; status.dataset.kind = kind; };
     const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('');
@@ -140,12 +215,16 @@
         const button = event.submitter;
         if (!submission) {
             const data = guestMode && guestSubmission ? guestSubmission : Object.fromEntries(new FormData(bookingForm));
-            const items = guestMode && guestSubmission ? guestSubmission.items : [...bookingForm.querySelectorAll('[data-category]:checked')].map(input => {
-                const value = document.getElementById(`qty-${input.value}`).value;
-                return {category: input.value, quantity: value === '' ? null : Number(value)};
-            });
-            if (!items.length) return message('Select at least one scrap category.', 'error');
-            if (items.some(item => item.quantity !== null && (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100000))) return message('Enter a whole number of devices between 1 and 100000.', 'error');
+            const items = guestMode && guestSubmission ? guestSubmission.items : pickupItems();
+            if (document.getElementById('pickup-product').value) {
+                document.getElementById('add-pickup-product').focus();
+                document.getElementById('product-status').textContent = 'Click Add product to include your selection before submitting.';
+                return;
+            }
+            if (!items.length) {
+                document.getElementById('pickup-category').focus();
+                return message('Choose a category and add at least one product.', 'error');
+            }
             if (!pin && (!data.address.trim() || !data.city.trim() || !data.pincode.trim())) return message('Enter your address, city and pincode, or detect your location.', 'error');
             if (guestMode) {
                 if (guestSaving) return;
@@ -154,10 +233,11 @@
                 guestSaving=true;fields.disabled=true;button.disabled=true;button.textContent='Submitting…';
                 try {
                     const result = await api('guest',guestSubmission);
+                    clearSavedEstimate();
                     const config = await window.HALBusiness.catch(()=>({whatsapp:text=>'https://wa.me/918851644415?text='+encodeURIComponent(text)}));
                     const text = ['Electronics pickup request', 'Name: '+data.name, 'Phone: +91'+data.guest_phone,
                         'Reference: '+result.request.reference,
-                        'Items: '+items.map(item => defaultCategories[item.category].name+(item.quantity ? ' ('+item.quantity+' pieces)' : '')).join(', '),
+                        'Items: '+itemSummary(items),
                         'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),
                         ...(pin ? ['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude] : []),
                         'Preferred date: '+(data.date||'Next available'), 'Preferred time: '+data.slot, 'Notes: '+(data.notes||'None'),
@@ -172,7 +252,7 @@
                     if([403,409,422,429].includes(error.status)){fields.disabled=false;guestSubmission=null;requestKey=newKey();}
                     message(error.message+' We could not confirm that your request was saved. Retry the same request or contact our team.','error');
                     const config=await window.HALBusiness.catch(()=>({whatsapp:text=>'https://wa.me/918851644415?text='+encodeURIComponent(text)}));
-                    const alternative=['Pickup request','Name: '+data.name,'Phone: +91'+data.guest_phone,'Items: '+items.map(i=>defaultCategories[i.category].name+(i.quantity?' ('+i.quantity+' pieces)':'')).join(', '),'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),...(pin?['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude]:[]),'Preferred date: '+(data.date||'Next available'),'Preferred time: '+data.slot,'Notes: '+(data.notes||'None'),'Please check for an existing request from this number before scheduling.'].join('\n');
+                    const alternative=['Pickup request','Name: '+data.name,'Phone: +91'+data.guest_phone,'Items: '+itemSummary(items),'Address: '+[data.address,data.city,data.pincode].filter(Boolean).join(', '),...(pin?['Location: https://www.google.com/maps?q='+pin.latitude+','+pin.longitude]:[]),'Preferred date: '+(data.date||'Next available'),'Preferred time: '+data.slot,'Notes: '+(data.notes||'None'),'Please check for an existing request from this number before scheduling.'].join('\n');
                     const fallback=document.getElementById('guest-send');fallback.href=config.whatsapp(alternative);fallback.textContent='Send request via WhatsApp instead';fallback.hidden=false;
                 } finally {guestSaving=false;}
                 return;
@@ -182,10 +262,11 @@
         fields.disabled = true; button.disabled = true; button.textContent = 'Placing order...'; message('Saving your pickup request...');
         try {
             const result = await api('create', submission);
+            clearSavedEstimate();
             bookingForm.hidden = true; verifiedPanel.hidden = true;
             const confirmation = document.getElementById('pickup-confirmation'); confirmation.hidden = false;
             document.getElementById('order-reference').textContent = result.order.reference;
-            document.getElementById('order-summary').textContent = `${result.order.items.map(item => item.name).join(', ')} · ${result.order.date || 'Next available day'} · ${result.order.slot}`;
+            document.getElementById('order-summary').textContent = `${result.order.items.map(window.HALOrderItem).join(', ')} · ${result.order.date || 'Next available day'} · ${result.order.slot}`;
             document.getElementById('download-receipt').href = `api/receipt.php?reference=${encodeURIComponent(result.order.reference)}`;
             document.getElementById('notification-status').textContent = 'Your order is saved. To notify our team, open WhatsApp below and tap Send. You can also download your pickup receipt.';
             try {
@@ -206,7 +287,10 @@
     });
     // Submit stays available for safe retries even while the input fieldset is frozen.
     async function init() {
-        setupCatalog(defaultCategories);
+        if (bookingForm) {
+            try { setupCatalog(await window.HALCatalog); }
+            catch { return message('Products could not be loaded. Please refresh the page or contact us.', 'error'); }
+        }
         if (bookingForm) {
             const date = bookingForm.elements.date;
             const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
@@ -221,30 +305,7 @@
         try {
             const result = await api('session');
             if (!result.otpReady && !result.verifiedPhone) { enableGuestBooking(); return; }
-            if (bookingForm) {
-                const catalog = document.getElementById('scrap-categories'); catalog.replaceChildren();
-                for (const [id, item] of Object.entries(result.categories)) {
-                    const row = document.createElement('div'); row.className = 'scrap-option';
-                    const label = document.createElement('label'); const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox'; checkbox.value = id; checkbox.dataset.category = id;
-                    label.append(checkbox, document.createTextNode(item.name));
-                    const quantityLabel = document.createElement('label'); quantityLabel.className = 'quantity-label';
-                    quantityLabel.textContent = `Approx. ${item.unit} (optional)`;
-                    const quantity = document.createElement('input'); quantity.id = `qty-${id}`; quantity.type = 'number';
-                    quantity.min = item.unit === 'pieces' ? '1' : '0.01'; quantity.max = '100000'; quantity.step = item.unit === 'pieces' ? '1' : '0.01';
-                    quantity.className = 'account-input'; quantity.disabled = true; quantity.setAttribute('aria-label', `${item.name}: approximate ${item.unit}`);
-                    checkbox.addEventListener('change', () => { quantity.disabled = !checkbox.checked; });
-                    quantityLabel.append(quantity); row.append(label, quantityLabel); catalog.append(row);
-                }
-                const date = bookingForm.elements.date;
-                const indiaDay = offset => {
-                    const now = new Date(); const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(now);
-                    const value = key => parts.find(part => part.type === key).value;
-                    const day = new Date(`${value('year')}-${value('month')}-${value('day')}T00:00:00Z`); day.setUTCDate(day.getUTCDate() + offset);
-                    return day.toISOString().slice(0, 10);
-                };
-                date.min = indiaDay(0); date.max = indiaDay(30); requestKey = newKey();
-            }
+            if (bookingForm) requestKey = newKey();
             renderSession(result);
             if (!bookingForm && result.verifiedPhone) return location.replace('booking.html');
             const otpReady = result.otpReady === true;

@@ -50,7 +50,7 @@
             for (const order of result.orders) {
                 const card = document.createElement('article'); card.className = 'pickup-order';
                 const title = document.createElement('h3'); title.textContent = `${order.reference} · ${order.status}`;
-                const items = document.createElement('p'); items.textContent = order.items.map(item => item.name).join(', ');
+                const items = document.createElement('p'); items.textContent = order.items.map(window.HALOrderItem).join(', ');
                 const location = [order.address, order.city, order.pincode].filter(Boolean).join(', ')
                     || (order.latitude !== null ? `GPS pin: ${order.latitude}, ${order.longitude}` : '');
                 const details = document.createElement('p'); details.textContent = `${order.date || 'Next available day'} · ${order.slot} · ${location}`;

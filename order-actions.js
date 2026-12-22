@@ -1,8 +1,12 @@
 (() => {
+    window.HALOrderItem = item => [
+        item.categoryName, item.name, item.quantity == null ? '' : item.quantity+' '+item.unit,
+        item.price == null ? '' : '₹'+item.price+'/'+item.unit
+    ].filter(Boolean).join(' · ');
     window.HALOrderActions = async order => {
         const business = await window.HALBusiness;
         if (!business) throw new Error('Business contact is unavailable.');
-        const items = order.items.map(item => `${item.name}${item.quantity === null ? '' : ` (${item.quantity} ${item.unit})`}`).join(', ');
+        const items = order.items.map(window.HALOrderItem).join(', ');
         const address = [order.address, order.city, order.pincode].filter(Boolean).join(', ');
         const lines = ['Hello HAL Solution, I placed a pickup request.', `Order: ${order.reference}`,
             `Name: ${order.name}`, `Mobile: ${order.phone}`, `Scrap: ${items}`];

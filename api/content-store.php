@@ -10,28 +10,33 @@ function contentDirectory(): string {
 function contentDefaults(): array {
     $defaults = json_decode(file_get_contents(dirname(__DIR__) . '/content-defaults.json'), true, 32, JSON_THROW_ON_ERROR);
     $defaults['blogs'] = json_decode(file_get_contents(dirname(__DIR__) . '/blog-defaults.json'), true, 32, JSON_THROW_ON_ERROR);
-    $defaults['imageEditingReady'] = true;
     return $defaults;
 }
 function readSiteContent(): array {
     $path = contentDirectory() . '/content.json';
     if (!is_file($path)) return contentDefaults();
     $content = json_decode(file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
-    // Apply the electronics-only scope to previously published catalogs as well.
-    $content['products'] = array_values(array_filter($content['products'], fn($p) => in_array($p['category'], ['ewaste', 'appliances'], true)));
     if (($content['settings']['heroTitle'] ?? '') === 'Sell Recyclables Online!') $content['settings']['heroTitle'] = 'Sell Electronics & E-Waste Online';
     $defaults = contentDefaults();
+    // Project the new catalogue over old installations until the next locked admin save.
+    // Never reset rates or visibility after the upgrade, or touch stored orders.
+    if (($content['catalogVersion'] ?? 1) < 2 && isset($defaults['catalogVersion'])) {
+        $custom = [];
+        $names = array_column($defaults['products'], 'name');
+        foreach ($content['products'] as $item) {
+            if (!preg_match('/^scrap-[a-f0-9]{16}$/D', $item['id'])) continue;
+            if (in_array($item['name'], $names, true)) continue;
+            $item['category'] = $item['category'] === 'appliances' ? 'large-appliances' : 'parts';
+            $custom[] = $item;
+        }
+        $content['products'] = array_merge($defaults['products'], $custom);
+        $content['catalogVersion'] = $defaults['catalogVersion'];
+        unset($content['imageEditingReady']);
+        $content['revision']++;
+    }
+    $content['categories'] = $defaults['categories'] ?? [];
     $content['settings'] = array_replace($defaults['settings'], $content['settings']);
     $content['blogs'] ??= $defaults['blogs'];
-    // Preserve the previous catalogue's corrected illustrations once, then allow
-    // every explicitly saved admin image to persist without read-time overrides.
-    if (!($content['imageEditingReady'] ?? false)) {
-        foreach ($content['products'] as &$product) {
-            if (str_contains($product['name'], 'UPS')) $product['img']='images/products/ups.svg';
-            if (str_contains($product['name'], 'Window / Split AC')) $product['img']='images/products/air-conditioner.svg';
-        } unset($product);
-        $content['imageEditingReady']=true;
-    }
     return $content;
 }
 function privateWrite(string $file, array $data): void {

@@ -105,3 +105,30 @@
     .page-rate-card .product-actions { flex-basis: 100%; }
     .estimate-summary-label > div:first-child { display: none; }
 }
+
+.catalog-select { width:100%; min-width:0; max-width:100%; border-radius:12px; padding:12px; text-overflow:ellipsis; }
+.catalog-select + label { margin-top:16px; }
+.selection-detail { font-size:13px; line-height:1.5; padding-top:8px; overflow-wrap:anywhere; }
+select.catalog-select#calc-item-select,select.catalog-select#hp-calc-item { appearance:auto; padding-right:10px; }
+#hp-number, #calc-number { min-width:0; appearance:textfield; }
+#hp-number::-webkit-inner-spin-button, #calc-number::-webkit-inner-spin-button { appearance:none; }
+#home-categories { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:16px; }
+#home-categories a { display:flex; gap:12px; align-items:center; border:1px solid #dbe6ee; border-radius:16px; padding:16px; font-weight:600; color:#193d5d; }
+#home-categories a:hover { box-shadow:0 4px 16px #0c558016; }
+#home-categories img { width:46px; height:46px; flex-shrink:0; }
+#home-categories small { white-space:nowrap; margin-left:auto; color:#52677a; font-weight:400; }
+#category-links { max-height:56vh; overflow:auto; }
+#category-links a { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:8px; color:#354f68; padding:8px; font-size:14px; border-radius:10px; }
+#category-links a:hover { background:#ecf8fc; color:#075b9f; }
+#category-links span { background:#f1f5f9; padding:4px 8px; border-radius:12px; font-size:12px; }
+#catalog { min-width:0; scroll-margin-top:100px; }
+.catalog-filter { display:block; margin-bottom:24px; font-weight:600; font-size:14px; }
+#browse-category { display:block; max-width:100%; font-weight:500; margin-top:8px; }
+.page-rate-card #catalog [hidden], [data-qty][hidden] { display:none !important; }
+.page-rate-card .product-info > p:empty { display:none; }
+.estimate-controls { display:flex; align-items:center; gap:4px; background:#f1f5f9; border-radius:12px; font-size:14px; }
+.estimate-controls button { font-size:20px; color:#075b9f; }
+.estimate-row-info { font-size:14px; overflow-wrap:anywhere; }
+.estimate-row-info p { color:#52677a; }
+.estimate-row .estimate-row-total { text-align:right; }
+#cartItems { overflow-y:auto; }

@@ -2,10 +2,13 @@
 declare(strict_types=1);
 
 function pickupCategories(): array {
-    return [
-        'ewaste' => ['name' => 'E-waste', 'unit' => 'pieces', 'icon' => 'laptop'],
-        'appliances' => ['name' => 'Appliances', 'unit' => 'pieces', 'icon' => 'fan'],
-    ];
+    $content = readSiteContent();
+    $categories = [];
+    foreach ($content['products'] as $product) {
+        $id = $product['category'];
+        if ($product['active']) $categories[$id] = ['name' => $content['categories'][$id]];
+    }
+    return $categories;
 }
 
 function pickupSchema(PDO $db): void {
@@ -166,13 +169,26 @@ function validatePickup(array $data): array {
     $accuracy = $data['accuracy'] ?? null;
     if ($accuracy !== null && (!is_numeric($accuracy) || !is_finite((float)$accuracy) || (float)$accuracy < 0 || (float)$accuracy > 100000)) respond(['error' => 'Invalid location accuracy.'], 422);
     $items = $data['items'] ?? null;
-    if (!is_array($items) || count($items) < 1 || count($items) > 7) respond(['error' => 'Select at least one scrap category.'], 422);
-    $catalog = pickupCategories(); $selected = [];
+    if (!is_array($items) || count($items) < 1 || count($items) > 300) respond(['error' => 'Select between 1 and 300 products.'], 422);
+    $content = readSiteContent();
+    $catalog = array_column($content['products'], null, 'id');
+    $selected = [];
     foreach ($items as $item) {
-        if (!is_array($item) || !is_string($item['category'] ?? null) || !isset($catalog[$item['category']]) || isset($selected[$item['category']])) respond(['error' => 'Please check your scrap selection.'], 422);
-        $id = $item['category']; $quantity = $item['quantity'] ?? null;
-        if ($quantity !== null && (!is_numeric($quantity) || !is_finite((float)$quantity) || (float)$quantity <= 0 || (float)$quantity > 100000 || ($catalog[$id]['unit'] === 'pieces' && (float)$quantity !== floor((float)$quantity)))) respond(['error' => 'Enter a valid weight or quantity for ' . $catalog[$id]['name'] . '.'], 422);
-        $selected[$id] = ['category' => $id, 'name' => $catalog[$id]['name'], 'unit' => $catalog[$id]['unit'], 'quantity' => $quantity === null ? null : (float)$quantity];
+        $id = $item['productId'] ?? null;
+        if (!is_string($id) || empty($catalog[$id]['active']) || isset($selected[$id])
+            || ($item['category'] ?? null) !== $catalog[$id]['category']) {
+            respond(['error' => 'Check the selected products. Refresh the page if the catalogue has changed.'], 422);
+        }
+        $product = $catalog[$id];
+        $quantity = $item['quantity'] ?? null;
+        $precision = $product['unit'] === 'kg' ? 3 : 0;
+        if ($quantity !== null && (!is_numeric($quantity) || !is_finite((float)$quantity) || (float)$quantity <= 0
+            || (float)$quantity > 100000 || round((float)$quantity, $precision) !== (float)$quantity)) {
+            respond(['error' => 'Enter a valid weight or quantity for ' . $product['name'] . '.'], 422);
+        }
+        $selected[$id] = ['productId' => $id, 'category' => $product['category'],
+            'categoryName' => $content['categories'][$product['category']], 'name' => $product['name'],
+            'price' => $product['price'], 'unit' => $product['unit'], 'quantity' => $quantity === null ? null : (float)$quantity];
     }
     $date = textField($data, 'date', 10);
     $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Kolkata'));
