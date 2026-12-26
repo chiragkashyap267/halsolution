@@ -7,7 +7,10 @@
     async function api(action,data){
         const upload=data instanceof FormData;
         const response=await fetch('/api/admin.php?action='+action,{credentials:'same-origin',cache:'no-store',method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'X-CSRF-Token':csrf,...(upload?{}:{'Content-Type':'application/json'})},body:data===undefined?undefined:upload?data:JSON.stringify(data)});
-        const result=await response.json();
+        if(upload && response.status===413)throw new Error('Image exceeds the server upload limit. Choose a smaller image.');
+        const result=await response.json().catch(()=>{
+            throw new Error(upload?'The server did not confirm the upload. Try again.':'The server did not confirm the request. Please refresh.');
+        });
         if(!response.ok){if(response.status===401&&action!=='login')showLogin();throw new Error(result.error||'Could not complete this action.');}
         if(result.csrfToken)csrf=result.csrfToken;return result;
     }
@@ -77,7 +80,34 @@
     for(const id of ['close-editor','cancel-editor'])$(id).addEventListener('click',()=>{if(!uploading&&!savingProduct)$('product-editor').close();});
     $('product-editor').addEventListener('cancel',event=>{if(uploading||savingProduct)event.preventDefault();});
     $('product-form').elements.img.addEventListener('change',previewImage);
-    $('image-upload').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;if(file.size>3*1024*1024){message('editor-status','Image must be smaller than 3 MB.','error');return;}uploading=true;const save=$('product-form').querySelector('[type=submit]');save.disabled=true;message('editor-status','Uploading image…');try{const data=new FormData();data.append('image',file);const result=await api('upload',data);$('product-form').elements.img.value=result.url;previewImage();message('editor-status','Image uploaded. Save the product to publish it.','success');}catch(error){message('editor-status',error.message,'error');}finally{uploading=false;save.disabled=false;}});
+    async function uploadImage(input,field,status,preview,success){
+        const file=input.files[0];
+        if(!file)return;
+        const save=input.form.querySelector('[type=submit]');
+        input.disabled=save.disabled=true;
+        field.readOnly=true;
+        message(status,'Uploading image…');
+        try{
+            if(file.size>3*1024*1024)throw new Error('Choose an image up to 3 MB.');
+            const data=new FormData();
+            data.append('image',file);
+            const result=await api('upload',data);
+            field.value=result.url;
+            preview();
+            message(status,success,'success');
+        }catch(error){
+            input.value='';
+            message(status,error.message+' The current image was kept.','error');
+        }finally{
+            input.disabled=save.disabled=field.readOnly=false;
+        }
+    }
+    $('image-upload').addEventListener('change',async event=>{
+        if(savingProduct||uploading)return;
+        uploading=true;
+        try{await uploadImage(event.target,$('product-form').elements.img,'editor-status',previewImage,'Image uploaded. Save the product to publish it.');}
+        finally{uploading=false;}
+    });
     $('product-form').addEventListener('submit',async event=>{event.preventDefault();if(uploading||savingProduct)return;const form=event.currentTarget;savingProduct=true;try{await saving(form,'editor-status',async()=>{const product=Object.fromEntries(new FormData(form));product.price=Number(product.price);product.active=form.elements.active.checked;content=await api('product',{revision:content.revision,product});renderProducts();$('product-editor').close();message('admin-status','Product saved. The website now uses the updated details.','success');});}finally{savingProduct=false;}});
     $('settings-form').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget;await saving(form,'admin-status',async()=>{content=await api('settings',{revision:content.revision,settings:Object.fromEntries(new FormData(form))});message('admin-status','Contact details and banners saved.','success');});});
     $('password-form').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget;await saving(form,'admin-status',async()=>{if(form.elements.newPassword.value!==form.elements.confirmPassword.value)throw new Error('New passwords do not match.');await api('password',Object.fromEntries(new FormData(form)));form.reset();message('admin-status','Password changed. Use your new password next time.','success');});});
@@ -148,9 +178,10 @@
     $('blog-editor').addEventListener('cancel',e=>{if(blogSaving||blogUploading)e.preventDefault();});
     document.querySelectorAll('[data-format]').forEach(button=>{button.addEventListener('mousedown',e=>e.preventDefault());button.addEventListener('click',()=>{const command=button.dataset.format;$('blog-body').focus();document.execCommand(['p','h2','h3'].includes(command)?'formatBlock':command,false,['p','h2','h3'].includes(command)?command:null);});});
     $('blog-image-upload').addEventListener('change',async event=>{
-        const file=event.target.files[0];if(!file)return;if(file.size>3*1024*1024)return message('blog-editor-status','Image must be smaller than 3 MB.','error');
-        blogUploading=true;const save=$('blog-form').querySelector('[type=submit]');save.disabled=true;message('blog-editor-status','Uploading cover image…');
-        try{const data=new FormData();data.append('image',file);const result=await api('upload',data);$('blog-form').elements.image.value=result.url;previewBlogImage();message('blog-editor-status','Cover uploaded. Save the article to publish the change.','success');}catch(error){message('blog-editor-status',error.message,'error');}finally{blogUploading=false;save.disabled=false;}
+        if(blogSaving||blogUploading)return;
+        blogUploading=true;
+        try{await uploadImage(event.target,$('blog-form').elements.image,'blog-editor-status',previewBlogImage,'Cover uploaded. Save the article to publish the change.');}
+        finally{blogUploading=false;}
     });
     $('blog-form').addEventListener('submit',async event=>{
         event.preventDefault();if(blogUploading||blogSaving)return;const form=event.currentTarget;blogSaving=true;

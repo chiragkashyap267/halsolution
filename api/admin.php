@@ -71,15 +71,28 @@ try {
     }
     if ($action === 'upload') {
         $file = $_FILES['image'] ?? null;
-        if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 3 * 1024 * 1024 || !is_uploaded_file($file['tmp_name'])) respond(['error' => 'Choose a JPG, PNG or WebP image smaller than 3 MB.'], 422);
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) respond(['error' => 'The image exceeds the server upload limit. Choose a smaller image.'], 413);
+        if (in_array($error, [UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION], true)) {
+            error_log('HAL image upload: PHP upload error ' . $error);
+            respond(['error' => 'The server could not receive the image. Check PHP upload settings and temporary storage.'], 503);
+        }
+        if ($error !== UPLOAD_ERR_OK || $file['size'] > 3 * 1024 * 1024 || !is_uploaded_file($file['tmp_name'])) respond(['error' => 'Choose a JPG, PNG or WebP image up to 3 MB.'], 422);
+        // Read the actual image header. Some shared hosts omit the optional Fileinfo extension.
+        $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
         $size = @getimagesize($file['tmp_name']);
-        if (!isset($types[$mime]) || !$size || $size[0] > 6000 || $size[1] > 6000 || $size[0] * $size[1] > 20000000) respond(['error' => 'Use a valid JPG, PNG or WebP image up to 6000 pixels.'], 422);
+        if (!$size || !isset($types[$size[2]]) || min($size[0], $size[1]) < 1 || max($size[0], $size[1]) > 6000 || $size[0] * $size[1] > 20000000) respond(['error' => 'Use a valid JPG, PNG or WebP image up to 6000 pixels per side and 20 megapixels.'], 422);
+        if (class_exists('finfo') && (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) !== $size['mime']) {
+            respond(['error' => 'The file does not match its image format. Choose another JPG, PNG or WebP.'], 422);
+        }
         $dir = dirname(__DIR__) . '/images/uploads';
-        if (!is_dir($dir) && !mkdir($dir, 0755, true)) throw new RuntimeException('Upload folder unavailable.');
-        $url = 'images/uploads/' . bin2hex(random_bytes(16)) . '.' . $types[$mime];
-        if (!move_uploaded_file($file['tmp_name'], dirname(__DIR__) . '/' . $url)) throw new RuntimeException('Could not save image.');
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) respond(['error' => 'The server could not create the images/uploads folder. Check folder permissions.'], 503);
+        $url = 'images/uploads/' . bin2hex(random_bytes(16)) . '.' . $types[$size[2]];
+        if (!move_uploaded_file($file['tmp_name'], dirname(__DIR__) . '/' . $url)) {
+            $message = is_writable($dir) ? 'The server could not store the image. Check free space and upload settings.'
+                : 'PHP cannot write to images/uploads. Check the folder owner and permissions.';
+            respond(['error' => $message], 503);
+        }
         respond(['url' => $url]);
     }
     if ($action === 'request') {updateAdminRequest($data);respond(['ok'=>true]);}
@@ -135,4 +148,10 @@ try {
     }
     respond(['error' => 'Action not found.'], 404);
 } catch (JsonException $e) { respond(['error' => 'Invalid request data.'], 400); }
-catch (Throwable $e) { error_log('HAL admin: ' . $e->getMessage()); respond(['error' => 'Could not save changes. Please try again or check hosting file permissions.'], 503); }
+catch (Throwable $e) {
+    error_log('HAL admin: ' . $e->getMessage());
+    $message = ($action ?? '') === 'upload'
+        ? 'Image upload failed. Check the PHP error log for details.'
+        : 'Could not save changes. Please try again or check hosting file permissions.';
+    respond(['error' => $message], 503);
+}

@@ -75,15 +75,18 @@ try:
             headers={'X-CSRF-Token': token, 'Content-Type': 'multipart/form-data; boundary=' + boundary})
         try: response = client.open(request)
         except urllib.error.HTTPError as error: response = error
-        assert response.code == expected
         result = json.load(response)
+        assert response.code == expected, (filename, response.code, result)
         if response.code == 200:
             uploaded = root / result['url']
             assert uploaded.parent == root / 'images' / 'uploads' and uploaded.exists()
         checks += 1
     upload('bad.php', 'image/png', b'<?php echo 1;', 422)
     upload('bad.svg', 'image/svg+xml', b'<svg xmlns="http://www.w3.org/2000/svg"></svg>', 422)
-    upload('logo.png', 'image/png', (root / 'images' / 'logo.png').read_bytes(), 200)
+    upload('invalid.png', 'image/png', b'not an image', 422)
+    png = (root / 'images' / 'logo.png').read_bytes()
+    upload('Sample screenshot.png', 'image/png', png, 200)
+    assert uploaded.suffix == '.png' and uploaded.read_bytes() == png
     call('password', {'currentPassword': 'incorrect-local-test', 'newPassword': 'local-test-new-password'}, status=422)
     call('password', {'currentPassword': password, 'newPassword': 'local-test-new-password'})
     call('logout', {})
